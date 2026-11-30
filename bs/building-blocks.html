@@ -64,15 +64,6 @@ h1{margin:0 0 6px;font-size:clamp(26px,3.5vw,34px);line-height:1.2}
 .k-line{width:18px;height:3px;border-radius:2px;background:var(--c)}
 .k-dot{width:8px;height:8px;border-radius:50%;background:var(--c);opacity:.5}
 .card-svg svg{display:block;width:100%;height:auto}
-.sub{margin:24px 0 10px;font-size:16px}
-.multiples{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
-.mini{display:flex;flex-direction:column;gap:4px;padding:10px 12px 6px;background:var(--panel);border:1px solid var(--line);border-radius:8px;font:inherit;color:inherit;text-align:left;cursor:pointer}
-.mini:hover{background:var(--sel)}
-.mini[aria-pressed="true"]{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink);background:var(--sel)}
-.mini:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
-.mini .top{display:flex;justify-content:space-between;align-items:center;gap:8px}
-.mini .badge{padding:3px 10px;font-size:13px}.mini .now{font-weight:600}
-.mini svg{width:100%;height:auto;display:block}
 .nbbar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:12px}
 .answer-control{display:flex;align-items:center;gap:9px;flex-wrap:wrap}.control-label{font-size:13px;font-weight:600;color:var(--muted)}
 .nbbar select{width:auto}
@@ -146,13 +137,12 @@ h1{margin:0 0 6px;font-size:clamp(26px,3.5vw,34px);line-height:1.2}
   </section>
 
   <section class="panel" id="panel-time" role="tabpanel" aria-labelledby="tab-time" hidden>
+    <div class="nbbar"><span class="answer-control"><span class="control-label">Answer</span><div class="answer-pills" id="timePills" role="group" aria-label="Select answer"></div></span></div>
     <div class="chart-card" id="timeCard">
       <p class="chart-head" id="chartHead"></p>
       <div class="chart-key" aria-hidden="true"><span><i class="k-dot"></i> Distribution across neighborhood estimates (mock)</span></div>
       <div class="card-svg" id="timeChart"></div>
     </div>
-    <h3 class="sub">All responses</h3>
-    <div class="multiples" id="multiples"></div>
     <p class="note">Trend chart note placeholder | all data are mock data.</p>
   </section>
 
@@ -161,9 +151,9 @@ h1{margin:0 0 6px;font-size:clamp(26px,3.5vw,34px);line-height:1.2}
   <section class="panel" id="panel-test" role="tabpanel" aria-labelledby="tab-test" hidden><div class="placeholder">Test differences: placeholder</div></section>
 
   <section class="info-card"><h3>Data notes</h3><p>Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</p></section>
-  <section class="info-card"><h3>About estimates and confidence intervals</h3>
+  <section class="info-card">
+    <h3>About estimates and confidence intervals</h3>
     <p>Surveys ask a sample of people to learn about everyone, so a result is an estimate, not the exact value. The confidence interval is a range that, at a stated level of confidence (usually 95%), is expected to include the true value. Smaller groups give wider intervals.</p>
-    <p>Here, the dots around each estimate illustrate that uncertainty: the more they spread, the less precise the estimate.</p></section>
 </main></div>
 <script>
 const MAX=50,N=42,YEARS=[2015,2017,2019,2021,2023],L=YEARS.length-1;
@@ -208,27 +198,12 @@ host.addEventListener('click',e=>{const i=rowOf(e);pinned=(pinned===i)?null:i;ov
 host.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();const i=rowOf(e);pinned=(pinned===i)?null:i;ovShow(pinned)}});
 
 /* Over time: each estimate gets a vertical strip of 200 jittered dots */
-const multi=$('multiples');
-ROWS.forEach(r=>{
-  const b=document.createElement('button');b.type='button';b.className='mini';
-  b.innerHTML='<span class="top"><span class="badge '+r.key+'">'+r.name+'</span><span class="now">'+r.mean.toFixed(1)+'%</span></span><span class="plot"></span>';
-  b.addEventListener('click',()=>select(r.key));multi.appendChild(b);
-});
-function miniSVG(r){
-  const v=r.t,n=v.length,lo0=Math.min(...v),hi0=Math.max(...v),pad=Math.max(1.5,(hi0-lo0)*.2),lo=lo0-pad,hi=hi0+pad;
-  const W=260,H=104,l=8,t=14,b=18,iw=W-2*l,ih=H-t-b,x=k=>l+iw*k/(n-1),y=a=>t+ih-(a-lo)/(hi-lo)*ih,col='var(--'+r.key+'-dot)';
-  return '<svg viewBox="0 0 '+W+' '+H+'" aria-hidden="true"><polyline fill="none" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" style="stroke:'+col+'" points="'+v.map((a,k)=>x(k)+','+y(a)).join(' ')+'"/>'+
-  '<circle cx="'+x(n-1)+'" cy="'+y(v[n-1])+'" r="3.5" style="fill:'+col+'"/>'+
-  '<text x="'+x(0)+'" y="'+(y(v[0])-7)+'" font-size="11" style="fill:var(--muted)">'+v[0].toFixed(1)+'%</text>'+
-  '<text x="'+x(n-1)+'" y="'+(y(v[n-1])-7)+'" text-anchor="end" font-size="11" style="fill:var(--muted)">'+v[n-1].toFixed(1)+'%</text>'+
-  '<text x="'+x(0)+'" y="'+(H-4)+'" font-size="11" style="fill:var(--muted)">'+YEARS[0]+'</text>'+
-  '<text x="'+x(n-1)+'" y="'+(H-4)+'" text-anchor="end" font-size="11" style="fill:var(--muted)">'+YEARS[n-1]+'</text></svg>';
-}
-multi.querySelectorAll('.plot').forEach((el,i)=>el.innerHTML=miniSVG(ROWS[i]));
+$('timePills').innerHTML=ROWS.map(r=>'<button type="button" class="answer-pill '+r.key+'" data-key="'+r.key+'" aria-pressed="false">'+r.name+'</button>').join('');
+$('timePills').addEventListener('click',e=>{const b=e.target.closest('.answer-pill');if(b)select(b.dataset.key)});
 function drawTime(){
-  multi.querySelectorAll('.mini').forEach((b,i)=>b.setAttribute('aria-pressed',ROWS[i]===cur));
+  $('timePills').querySelectorAll('.answer-pill').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.key===cur.key)));
   $('chartHead').innerHTML='<b>'+cur.name+'</b>: distribution of neighborhood estimates over time';
-  const W=800,H=480,m={l:48,r:16,t:24,b:38},iw=W-m.l-m.r,ih=H-m.t-m.b,n=YEARS.length,slot=iw/n,half=slot*.38,key=cur.key;
+  const W=800,H=480,m={l:48,r:16,t:24,b:38},iw=W-m.l-m.r,ih=H-m.t-m.b,n=YEARS.length,slot=iw/n,half=slot*.18,key=cur.key;
   const D=YEARS.map((_,p)=>draws(cur,p,200,2.8)),all=D.flat().map(o=>o.v);
   const lo=Math.floor((Math.min(...all)-1)/2)*2,hi=Math.ceil((Math.max(...all)+1)/2)*2,step=(hi-lo)>14?5:2;
   const x=i=>m.l+slot*(i+.5),y=v=>m.t+ih-(v-lo)/(hi-lo)*ih;
