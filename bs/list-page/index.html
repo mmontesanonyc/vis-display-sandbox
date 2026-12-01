@@ -88,8 +88,164 @@ td.ind a:hover::after{transform:translateX(3px)}
 </div>
 
 <script>
-const TOPICS = {"Self-reported health status": "General Health", "Overweight and obesity": "General Health", "Difficulty performing daily activities": "General Health", "Confusion or memory loss": "General Health", "Device use (electronic medical)": "General Health", "Device use (assistive)": "General Health", "Asthma (ever)": "Chronic Conditions", "Asthma (current)": "Chronic Conditions", "Asthma - age first told": "Chronic Conditions", "COPD ever": "Chronic Conditions", "High blood pressure (ever)": "Chronic Conditions", "Blood pressure medication (ever)": "Chronic Conditions", "Blood pressure medication (current)": "Chronic Conditions", "Diabetes (ever)": "Chronic Conditions", "Diabetes Medication - insulin or pills": "Chronic Conditions", "Diabetes medication": "Chronic Conditions", "Health insurance coverage": "Healthcare Access", "Health insurance type": "Healthcare Access", "Doctor not accept insurance": "Healthcare Access", "Dental insurance": "Healthcare Access", "Saw any medical provider in past year": "Healthcare Access", "Personal doctor": "Healthcare Access", "Saw personal doctor in past year": "Healthcare Access", "Usual place for care": "Healthcare Access", "Appointment wait time": "Healthcare Access", "Dental cleaning": "Healthcare Access", "Did not get needed medical care": "Healthcare Access", "Did not get medical care due to costs": "Healthcare Access", "Did not fill prescription due to cost": "Healthcare Access", "Put off or skipped prescription due to cost": "Healthcare Access", "Breast cancer screening (mammography)": "Screening & Vaccination", "Cervical cancer screening (Pap test)": "Screening & Vaccination", "Colon cancer screening (colonoscopy)": "Screening & Vaccination", "HIV test (ever and in past year)": "Screening & Vaccination", "Influenza (flu) vaccination": "Screening & Vaccination", "Influenza (flu) vaccination - where received": "Screening & Vaccination", "Pneumonia vaccination": "Screening & Vaccination", "Hepatitis B vaccination": "Screening & Vaccination", "Hepatitis A vaccine ever": "Screening & Vaccination", "Depression (current)": "Mental Health", "Considered suicide": "Mental Health", "Did not get needed mental health care (among those with depression)": "Mental Health", "Serious psychological distress": "Mental Health", "Mental health counseling or treatment (among SPD)": "Mental Health", "Did not get needed mental health care (among SPD)": "Mental Health", "Mental health counseling or treatment (among those with depression)": "Mental Health", "Smoking status": "Tobacco", "Smoking frequency": "Tobacco", "Age began smoking": "Tobacco", "Menthol cigarettes": "Tobacco", "Place of cigarette purchase": "Tobacco", "Nicotine replacement therapy use": "Tobacco", "Smoke little cigars": "Tobacco", "Smoke an electronic cigarette, past 12 months": "Tobacco", "Second-hand smoke from outside": "Tobacco", "Lives in non-smoking building": "Tobacco", "Drinks alcohol": "Alcohol, Diet & Activity", "Heavy drinking": "Alcohol, Diet & Activity", "Binge drinking": "Alcohol, Diet & Activity", "Fruit/vegetable consumption": "Alcohol, Diet & Activity", "Water consumption": "Alcohol, Diet & Activity", "Sugary drink consumption (average)": "Alcohol, Diet & Activity", "Food insecurity": "Alcohol, Diet & Activity", "Exercise in last 30 days": "Alcohol, Diet & Activity", "Rode bicycle in past year": "Alcohol, Diet & Activity", "Sexual identity": "Sexual Health", "Number of sex partners": "Sexual Health", "Condom use at last sex": "Sexual Health", "Condom use (anal sex)": "Sexual Health", "Men who had sex with men": "Sexual Health", "Women who had sex with women": "Sexual Health", "Contraceptive use (among females)": "Sexual Health", "Contraceptive type (among females)": "Sexual Health", "Fear of intimate partner (ever)": "Violence & Safety", "Physically hurt by intimate partner (ever)": "Violence & Safety", "Provider asked about relationship conflict": "Violence & Safety", "Insulted or controlled by intimate partner (ever)": "Violence & Safety", "Unwanted sexual touch (ever)": "Violence & Safety", "Forced sex ever (2019)": "Violence & Safety", "Criminal justice system involvement - personal": "Violence & Safety", "Criminal justice system involvement - family member": "Violence & Safety", "Neighborhood safety": "Violence & Safety", "Drove motor vehicle in NYC past 30 days": "Violence & Safety", "Drove 10 MPH or more over posted speed limit": "Violence & Safety", "Read or sent message while driving": "Violence & Safety", "Delayed or unable to pay mortgage or rent": "Housing & Community", "Helpful neighbors": "Housing & Community", "Public housing, rental assistance or rent control": "Housing & Community", "Public housing or rental assistance": "Housing & Community", "Community - discuss issues": "Housing & Community", "Community - contribute to projects": "Housing & Community", "Community - clean up": "Housing & Community", "Community - trust with keys": "Housing & Community", "Community - proud of neighborhood": "Housing & Community", "Rats on street": "Housing & Community", "Personal use of pesticides inside home": "Housing & Community", "Type of pesticide used inside home": "Housing & Community", "Mold (past 12 months)": "Housing & Community", "Provide unpaid care to adult": "Housing & Community"};
-const state = {topics:new Set(), showOld:false, q:''};
+const TOPICS = {
+  // Overall health & life expectancy
+  "Self-reported health status": "Overall health & life expectancy",
+
+  // Weight & obesity
+  "Overweight and obesity": "Weight & obesity",
+
+  // Disability
+  "Difficulty performing daily activities": "Disability",
+  "Confusion or memory loss": "Disability",
+  "Device use (electronic medical)": "Disability",
+  "Device use (assistive)": "Disability",
+
+  // Asthma & lung disease
+  "Asthma (ever)": "Asthma & lung disease",
+  "Asthma (current)": "Asthma & lung disease",
+  "Asthma - age first told": "Asthma & lung disease",
+  "COPD ever": "Asthma & lung disease",
+
+  // Heart disease & stroke
+  "High blood pressure (ever)": "Heart disease & stroke",
+  "Blood pressure medication (ever)": "Heart disease & stroke",
+  "Blood pressure medication (current)": "Heart disease & stroke",
+
+  // Diabetes
+  "Diabetes (ever)": "Diabetes",
+  "Diabetes Medication - insulin or pills": "Diabetes",
+  "Diabetes medication": "Diabetes",
+
+  // Access to care
+  "Health insurance coverage": "Access to care",
+  "Health insurance type": "Access to care",
+  "Doctor not accept insurance": "Access to care",
+  "Saw any medical provider in past year": "Access to care",
+  "Personal doctor": "Access to care",
+  "Saw personal doctor in past year": "Access to care",
+  "Usual place for care": "Access to care",
+  "Appointment wait time": "Access to care",
+  "Did not get needed medical care": "Access to care",
+  "Did not get medical care due to costs": "Access to care",
+  "Did not fill prescription due to cost": "Access to care",
+  "Put off or skipped prescription due to cost": "Access to care",
+
+  // Dental health
+  "Dental insurance": "Dental health",
+  "Dental cleaning": "Dental health",
+
+  // Cancer
+  "Breast cancer screening (mammography)": "Cancer",
+  "Cervical cancer screening (Pap test)": "Cancer",
+  "Colon cancer screening (colonoscopy)": "Cancer",
+
+  // HIV, hepatitis & STIs
+  "HIV test (ever and in past year)": "HIV, hepatitis & STIs",
+
+  // COVID-19, flu, and respiratory viruses
+  "Influenza (flu) vaccination": "COVID-19, flu, and respiratory viruses",
+  "Influenza (flu) vaccination - where received": "COVID-19, flu, and respiratory viruses",
+
+  // Vaccines & vaccine-preventable diseases
+  "Pneumonia vaccination": "Vaccines & vaccine-preventable diseases",
+  "Hepatitis B vaccination": "Vaccines & vaccine-preventable diseases",
+  "Hepatitis A vaccine ever": "Vaccines & vaccine-preventable diseases",
+
+  // Mental health
+  "Depression (current)": "Mental health",
+  "Did not get needed mental health care (among those with depression)": "Mental health",
+  "Serious psychological distress": "Mental health",
+  "Mental health counseling or treatment (among SPD)": "Mental health",
+  "Did not get needed mental health care (among SPD)": "Mental health",
+  "Mental health counseling or treatment (among those with depression)": "Mental health",
+
+  // Suicide & self-harm
+  "Considered suicide": "Suicide & self-harm",
+
+  // Tobacco & vaping
+  "Smoking status": "Tobacco & vaping",
+  "Smoking frequency": "Tobacco & vaping",
+  "Age began smoking": "Tobacco & vaping",
+  "Menthol cigarettes": "Tobacco & vaping",
+  "Place of cigarette purchase": "Tobacco & vaping",
+  "Nicotine replacement therapy use": "Tobacco & vaping",
+  "Smoke little cigars": "Tobacco & vaping",
+  "Smoke an electronic cigarette, past 12 months": "Tobacco & vaping",
+  "Second-hand smoke from outside": "Tobacco & vaping",
+  "Lives in non-smoking building": "Tobacco & vaping",
+
+  // Alcohol
+  "Drinks alcohol": "Alcohol",
+  "Heavy drinking": "Alcohol",
+  "Binge drinking": "Alcohol",
+
+  // Food & nutrition
+  "Fruit/vegetable consumption": "Food & nutrition",
+  "Water consumption": "Food & nutrition",
+  "Sugary drink consumption (average)": "Food & nutrition",
+  "Food insecurity": "Food & nutrition",
+
+  // Physical activity
+  "Exercise in last 30 days": "Physical activity",
+  "Rode bicycle in past year": "Physical activity",
+
+  // Demographics
+  "Sexual identity": "Demographics",
+
+  // Sexual & reproductive health
+  "Number of sex partners": "Sexual & reproductive health",
+  "Condom use at last sex": "Sexual & reproductive health",
+  "Condom use (anal sex)": "Sexual & reproductive health",
+  "Men who had sex with men": "Sexual & reproductive health",
+  "Women who had sex with women": "Sexual & reproductive health",
+  "Contraceptive use (among females)": "Sexual & reproductive health",
+  "Contraceptive type (among females)": "Sexual & reproductive health",
+
+  // Domestic & sexual violence
+  "Fear of intimate partner (ever)": "Domestic & sexual violence",
+  "Physically hurt by intimate partner (ever)": "Domestic & sexual violence",
+  "Provider asked about relationship conflict": "Domestic & sexual violence",
+  "Insulted or controlled by intimate partner (ever)": "Domestic & sexual violence",
+  "Unwanted sexual touch (ever)": "Domestic & sexual violence",
+  "Forced sex ever (2019)": "Domestic & sexual violence",
+
+  // Incarceration & justice involvement
+  "Criminal justice system involvement - personal": "Incarceration & justice involvement",
+  "Criminal justice system involvement - family member": "Incarceration & justice involvement",
+
+  // Violence & community safety
+  "Neighborhood safety": "Violence & community safety",
+
+  // Injuries & accidents
+  "Drove motor vehicle in NYC past 30 days": "Injuries & accidents",
+  "Drove 10 MPH or more over posted speed limit": "Injuries & accidents",
+  "Read or sent message while driving": "Injuries & accidents",
+
+  // Housing affordability & stability
+  "Delayed or unable to pay mortgage or rent": "Housing affordability & stability",
+  "Public housing, rental assistance or rent control": "Housing affordability & stability",
+  "Public housing or rental assistance": "Housing affordability & stability",
+
+  // Housing conditions
+  "Mold (past 12 months)": "Housing conditions",
+
+  // Rats, pests & pesticides
+  "Rats on street": "Rats, pests & pesticides",
+  "Personal use of pesticides inside home": "Rats, pests & pesticides",
+  "Type of pesticide used inside home": "Rats, pests & pesticides",
+
+  // Community connection
+  "Helpful neighbors": "Community connection",
+  "Community - discuss issues": "Community connection",
+  "Community - contribute to projects": "Community connection",
+  "Community - clean up": "Community connection",
+  "Community - trust with keys": "Community connection",
+  "Community - proud of neighborhood": "Community connection",
+  "Provide unpaid care to adult": "Community connection"
+};
+  
+  const state = {topics:new Set(), showOld:false, q:''};
 let years = [], latest = 0, groups = [];
 
 function parseCSV(t){
