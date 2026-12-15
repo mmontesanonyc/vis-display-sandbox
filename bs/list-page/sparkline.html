@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Indicator list</title>
+<style>
+  td.sp{width:140px;padding:4px 10px;vertical-align:middle}
+td.sp svg{display:block;color:var(--accent)}
+:root{--link:#b35000;--bg:#fff;--fg:#1d2733;--muted:#5b6776;--line:#e1e6ec;--strong:#5b6776;--pill:#eef2f6;--accent:#2c5a8a;--accent-fg:#fff;--cur:#1f7a4d;--exp:#9a6416;--heat:44,110,180}
+@media(prefers-color-scheme:dark){:root{--bg:#14181d;--fg:#e6ebf0;--muted:#9aa6b3;--line:#2a323b;--strong:#9aa6b3;--pill:#222a33;--accent:#6ea4d8;--accent-fg:#0d1217;--cur:#5fcf98;--exp:#e0a85f;--heat:90,150,220}}
+*{box-sizing:border-box}
+body{margin:0;padding:24px;background:var(--bg);color:var(--fg);font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+h1{margin:0 0 4px;font-size:22px}
+.sub{color:var(--muted);margin:0 0 16px}
+input[type=search]{width:100%;padding:9px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg);font:inherit}
+.tog{display:inline-flex;align-items:center;gap:10px;cursor:pointer;user-select:none}
+.tog span{color:var(--muted)}
+.tog span.on{color:var(--fg);font-weight:600}
+.tog input{position:absolute;opacity:0;pointer-events:none}
+.sw{position:relative;width:38px;height:22px;border-radius:999px;background:var(--muted);transition:background .15s}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:transform .15s}
+.tog input:checked+.sw{background:var(--accent)}
+.tog input:checked+.sw::after{transform:translateX(16px)}
+.tog input:focus-visible+.sw{outline:2px solid var(--fg);outline-offset:2px}
+.layout{display:grid;grid-template-columns:280px minmax(0,1fr);gap:24px;align-items:start}
+.side{position:sticky;top:24px;display:flex;flex-direction:column;gap:16px;max-height:calc(100vh - 48px);overflow:auto}
+.lbl{font-size:12px;font-weight:600;color:var(--muted);margin-bottom:6px}
+.tlist{border:1px solid var(--line);border-radius:8px;max-height:190px;overflow-y:auto}
+.titem{display:flex;justify-content:space-between;gap:8px;width:100%;border:0;border-bottom:1px solid var(--line);background:var(--bg);color:var(--fg);padding:7px 10px;font:inherit;font-size:13px;text-align:left;cursor:pointer}
+.titem:last-child{border-bottom:0}
+.titem:hover{background:var(--pill)}
+.titem small{color:var(--muted);font-size:12px}
+.chosen{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.pill{display:inline-flex;align-items:center;gap:6px;border:0;background:var(--accent);color:var(--accent-fg);padding:3px 7px 3px 10px;border-radius:999px;font:inherit;font-size:12px;cursor:pointer}
+.pill b{font-size:15px;line-height:1;font-weight:600}
+.none{color:var(--muted);font-size:12px}
+@media(max-width:1000px){.wrap{overflow-x:auto}}
+@media(max-width:820px){.layout{grid-template-columns:1fr}.side{position:static;max-height:none}}
+.count{color:var(--muted);margin:0 0 8px}
+.wrap{border:1px solid var(--line);border-radius:10px}
+table{border-collapse:collapse;width:100%;min-width:640px}
+th,td{padding:7px 10px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+thead th{position:sticky;top:0;background:var(--bg);z-index:1;border-bottom:2px solid var(--strong)}
+th.y,td.y{text-align:right;width:68px;font-variant-numeric:tabular-nums}
+tr.first td{border-top:2px solid var(--strong)}
+td.ind{font-weight:600;width:28%}
+.badge{display:inline-block;margin-top:4px;font-size:11px;font-weight:600;padding:1px 8px;border-radius:999px;border:1px solid currentColor}
+.badge.cur{color:var(--cur)}
+.badge.exp{color:var(--exp)}
+.topic{display:block;color:var(--muted);font-weight:400;font-size:12px}
+.empty{padding:32px;text-align:center;color:var(--muted)}
+td.ind a{color:var(--link);font-weight:700;text-decoration:none}
+td.ind a:hover{text-decoration:underline}
+td.ind a::after{
+  content:"";
+  display:inline-block;
+  width:.75em;height:.75em;
+  margin-left:.3em;
+  background:currentColor;
+  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14M13 6l6 6-6 6'/%3E%3C/svg%3E") center/contain no-repeat;
+          mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14M13 6l6 6-6 6'/%3E%3C/svg%3E") center/contain no-repeat;
+  transition:transform .15s;
+}
+td.ind a:hover::after{transform:translateX(3px)}
+</style>
+</head>
+<body>
+<h1>Community Health Survey</h1>
+<p class="sub">The NYC Community Health Survey is an annual telephone survey of 10,000 randomly selected adult New Yorkers. It provides neighborhood, borough and citywide estimates on a broad range of chronic diseases and behavioral risk factors. <span id="src"></span></p>
+
+<div class="layout">
+  <aside class="side">
+    <input type="search" id="q" placeholder="Search indicators or responses…" aria-label="Search">
+    <label class="tog">
+      <span id="lblCur" class="on">Current only</span>
+      <input type="checkbox" id="old"><i class="sw"></i>
+      <span id="lblOld">Include old</span>
+    </label>
+    <div>
+      <div class="lbl">Topic</div>
+      <div class="tlist" id="tlist"></div>
+      <div class="chosen" id="chosen"></div>
+    </div>
+  </aside>
+  <main class="main">
+    <p class="count" id="count"></p>
+    <div class="wrap"><table><thead id="thead"></thead><tbody id="tbody"></tbody></table></div>
+  </main>
+</div>
+
+<script>
+const TOPICS = {
+  // Overall health & life expectancy
+  "Self-reported health status": "Overall health & life expectancy",
+
+  // Weight & obesity
+  "Overweight and obesity": "Weight & obesity",
+
+  // Disability
+  "Difficulty performing daily activities": "Disability",
+  "Confusion or memory loss": "Disability",
+  "Device use (electronic medical)": "Disability",
+  "Device use (assistive)": "Disability",
+
+  // Asthma & lung disease
+  "Asthma (ever)": "Asthma & lung disease",
+  "Asthma (current)": "Asthma & lung disease",
+  "Asthma - age first told": "Asthma & lung disease",
+  "COPD ever": "Asthma & lung disease",
+
+  // Heart disease & stroke
+  "High blood pressure (ever)": "Heart disease & stroke",
+  "Blood pressure medication (ever)": "Heart disease & stroke",
+  "Blood pressure medication (current)": "Heart disease & stroke",
+
+  // Diabetes
+  "Diabetes (ever)": "Diabetes",
+  "Diabetes Medication - insulin or pills": "Diabetes",
+  "Diabetes medication": "Diabetes",
+
+  // Access to care
+  "Health insurance coverage": "Access to care",
+  "Health insurance type": "Access to care",
+  "Doctor not accept insurance": "Access to care",
+  "Saw any medical provider in past year": "Access to care",
+  "Personal doctor": "Access to care",
+  "Saw personal doctor in past year": "Access to care",
+  "Usual place for care": "Access to care",
+  "Appointment wait time": "Access to care",
+  "Did not get needed medical care": "Access to care",
+  "Did not get medical care due to costs": "Access to care",
+  "Did not fill prescription due to cost": "Access to care",
+  "Put off or skipped prescription due to cost": "Access to care",
+
+  // Dental health
+  "Dental insurance": "Dental health",
+  "Dental cleaning": "Dental health",
+
+  // Cancer
+  "Breast cancer screening (mammography)": "Cancer",
+  "Cervical cancer screening (Pap test)": "Cancer",
+  "Colon cancer screening (colonoscopy)": "Cancer",
+
+  // HIV, hepatitis & STIs
+  "HIV test (ever and in past year)": "HIV, hepatitis & STIs",
+
+  // COVID-19, flu, and respiratory viruses
+  "Influenza (flu) vaccination": "COVID-19, flu, and respiratory viruses",
+  "Influenza (flu) vaccination - where received": "COVID-19, flu, and respiratory viruses",
+
+  // Vaccines & vaccine-preventable diseases
+  "Pneumonia vaccination": "Vaccines & vaccine-preventable diseases",
+  "Hepatitis B vaccination": "Vaccines & vaccine-preventable diseases",
+  "Hepatitis A vaccine ever": "Vaccines & vaccine-preventable diseases",
+
+  // Mental health
+  "Depression (current)": "Mental health",
+  "Did not get needed mental health care (among those with depression)": "Mental health",
+  "Serious psychological distress": "Mental health",
+  "Mental health counseling or treatment (among SPD)": "Mental health",
+  "Did not get needed mental health care (among SPD)": "Mental health",
+  "Mental health counseling or treatment (among those with depression)": "Mental health",
+
+  // Suicide & self-harm
+  "Considered suicide": "Suicide & self-harm",
+
+  // Tobacco & vaping
+  "Smoking status": "Tobacco & vaping",
+  "Smoking frequency": "Tobacco & vaping",
+  "Age began smoking": "Tobacco & vaping",
+  "Menthol cigarettes": "Tobacco & vaping",
+  "Place of cigarette purchase": "Tobacco & vaping",
+  "Nicotine replacement therapy use": "Tobacco & vaping",
+  "Smoke little cigars": "Tobacco & vaping",
+  "Smoke an electronic cigarette, past 12 months": "Tobacco & vaping",
+  "Second-hand smoke from outside": "Tobacco & vaping",
+  "Lives in non-smoking building": "Tobacco & vaping",
+
+  // Alcohol
+  "Drinks alcohol": "Alcohol",
+  "Heavy drinking": "Alcohol",
+  "Binge drinking": "Alcohol",
+
+  // Food & nutrition
+  "Fruit/vegetable consumption": "Food & nutrition",
+  "Water consumption": "Food & nutrition",
+  "Sugary drink consumption (average)": "Food & nutrition",
+  "Food insecurity": "Food & nutrition",
+
+  // Physical activity
+  "Exercise in last 30 days": "Physical activity",
+  "Rode bicycle in past year": "Physical activity",
+
+  // Demographics
+  "Sexual identity": "Demographics",
+
+  // Sexual & reproductive health
+  "Number of sex partners": "Sexual & reproductive health",
+  "Condom use at last sex": "Sexual & reproductive health",
+  "Condom use (anal sex)": "Sexual & reproductive health",
+  "Men who had sex with men": "Sexual & reproductive health",
+  "Women who had sex with women": "Sexual & reproductive health",
+  "Contraceptive use (among females)": "Sexual & reproductive health",
+  "Contraceptive type (among females)": "Sexual & reproductive health",
+
+  // Domestic & sexual violence
+  "Fear of intimate partner (ever)": "Domestic & sexual violence",
+  "Physically hurt by intimate partner (ever)": "Domestic & sexual violence",
+  "Provider asked about relationship conflict": "Domestic & sexual violence",
+  "Insulted or controlled by intimate partner (ever)": "Domestic & sexual violence",
+  "Unwanted sexual touch (ever)": "Domestic & sexual violence",
+  "Forced sex ever (2019)": "Domestic & sexual violence",
+
+  // Incarceration & justice involvement
+  "Criminal justice system involvement - personal": "Incarceration & justice involvement",
+  "Criminal justice system involvement - family member": "Incarceration & justice involvement",
+
+  // Violence & community safety
+  "Neighborhood safety": "Violence & community safety",
+
+  // Injuries & accidents
+  "Drove motor vehicle in NYC past 30 days": "Injuries & accidents",
+  "Drove 10 MPH or more over posted speed limit": "Injuries & accidents",
+  "Read or sent message while driving": "Injuries & accidents",
+
+  // Housing affordability & stability
+  "Delayed or unable to pay mortgage or rent": "Housing affordability & stability",
+  "Public housing, rental assistance or rent control": "Housing affordability & stability",
+  "Public housing or rental assistance": "Housing affordability & stability",
+
+  // Housing conditions
+  "Mold (past 12 months)": "Housing conditions",
+
+  // Rats, pests & pesticides
+  "Rats on street": "Rats, pests & pesticides",
+  "Personal use of pesticides inside home": "Rats, pests & pesticides",
+  "Type of pesticide used inside home": "Rats, pests & pesticides",
+
+  // Community connection
+  "Helpful neighbors": "Community connection",
+  "Community - discuss issues": "Community connection",
+  "Community - contribute to projects": "Community connection",
+  "Community - clean up": "Community connection",
+  "Community - trust with keys": "Community connection",
+  "Community - proud of neighborhood": "Community connection",
+  "Provide unpaid care to adult": "Community connection"
+};
+  
+  const state = {topics:new Set(), showOld:false, q:''};
+let years = [], latest = 0, groups = [];
+
+function parseCSV(t){
+  const rows=[]; let r=[], f='', q=false;
+  for(let i=0;i<t.length;i++){
+    const c=t[i];
+    if(q){ if(c=='"'){ if(t[i+1]=='"'){f+='"';i++} else q=false } else f+=c }
+    else if(c=='"') q=true;
+    else if(c==','){ r.push(f); f='' }
+    else if(c=='\n'||c=='\r'){ if(c=='\r'&&t[i+1]=='\n')i++; r.push(f); f=''; if(r.some(x=>x!==''))rows.push(r); r=[] }
+    else f+=c;
+  }
+  if(f!==''||r.length){ r.push(f); rows.push(r) }
+  return rows;
+}
+
+function load(text, label){
+  const rows = parseCSV(text.trim());
+  const head = rows.shift();
+  years = head.slice(2).map(Number);
+  latest = Math.max(...years);
+  const map = new Map();
+  rows.forEach(r=>{
+    const name=r[0];
+    if(!map.has(name)) map.set(name,{name,topic:TOPICS[name]||'Other',rows:[]});
+    const vals = years.map((y,i)=>{
+      const raw=(r[i+2]||'').trim();
+      return raw===''?null:{raw, n:parseFloat(raw)};
+    });
+    map.get(name).rows.push({response:r[1], vals});
+  });
+  groups = [...map.values()].map(g=>{
+    let last=0;
+    g.rows.forEach(r=>r.vals.forEach((v,i)=>{ if(v && years[i]>last) last=years[i] }));
+    g.last=last; g.current = last===latest;
+    return g;
+  });
+  // document.getElementById('src').textContent = label;
+  renderTopics(); render();
+}
+
+function esc(s){ return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])) }
+
+function matchesFilters(g, ignoreTopic){
+  if(!ignoreTopic && state.topics.size && !state.topics.has(g.topic)) return false;
+  if(!state.showOld && !g.current) return false;
+  if(state.q){
+    const q=state.q.toLowerCase();
+    if(!(g.name.toLowerCase().includes(q) || g.topic.toLowerCase().includes(q) || g.rows.some(r=>r.response.toLowerCase().includes(q)))) return false;
+  }
+  return true;
+}
+
+function renderTopics(){
+  const all=[...new Set(groups.map(g=>g.topic))].sort((a,b)=>a==='Other'?1:b==='Other'?-1:a.localeCompare(b));
+  const avail=all.filter(t=>!state.topics.has(t));
+  const n=t=>groups.filter(g=>g.topic===t && matchesFilters(g,true)).length;
+  document.getElementById('tlist').innerHTML = avail.length
+    ? avail.map(t=>`<button class="titem" data-t="${esc(t)}"><span>${esc(t)}</span><small>${n(t)}</small></button>`).join('')
+    : '<div class="none" style="padding:8px 10px">All topics selected</div>';
+  document.getElementById('chosen').innerHTML = state.topics.size
+    ? [...state.topics].map(t=>`<button class="pill" data-t="${esc(t)}" aria-label="Remove ${esc(t)}">${esc(t)}<b>×</b></button>`).join('')
+    : '<span class="none">All topics shown</span>';
+}
+
+  // Sparkline across ALL years, so gaps in the data stay aligned between rows
+function spark(vals){
+  const W=120, H=28, P=4;
+  const pts = vals.map((v,i)=> v && !isNaN(v.n) ? {i, n:v.n} : null);
+  const nums = pts.filter(Boolean).map(p=>p.n);
+  if(!nums.length) return '';
+
+  // Scale per row, but enforce a minimum span (10 pts) so tiny changes don't look dramatic
+  let lo=Math.min(...nums), hi=Math.max(...nums);
+  const span=Math.max(hi-lo,10), mid=(hi+lo)/2;
+  lo=mid-span/2; hi=mid+span/2;
+
+  const x = i => P + (W-2*P)*(years.length>1 ? i/(years.length-1) : .5);
+  const y = n => P + (H-2*P)*(1-(n-lo)/(hi-lo));
+
+  // Break the line wherever a year is missing
+  let d='', pen=false;
+  pts.forEach(p=>{
+    if(!p){ pen=false; return; }
+    d += `${pen?'L':'M'}${x(p.i).toFixed(1)},${y(p.n).toFixed(1)}`;
+    pen=true;
+  });
+
+  const lastIdx = Math.max(...pts.filter(Boolean).map(p=>p.i));
+  const dots = pts.filter(Boolean).map(p=>
+    `<circle cx="${x(p.i).toFixed(1)}" cy="${y(p.n).toFixed(1)}" r="${p.i===lastIdx?2.8:1.6}" fill="currentColor"/>`
+  ).join('');
+
+  const tip = pts.filter(Boolean).map(p=>`${years[p.i]}: ${vals[p.i].raw}`).join(', ');
+  return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Trend ${esc(tip)}">
+    <title>${esc(tip)}</title>
+    <path d="${d}" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+    ${dots}</svg>`;
+}
+
+function render(){
+  document.getElementById('thead').innerHTML =
+    `<tr><th>Indicator</th><th>Response</th><th class="sp">${years[0]}–${latest}</th><th class="y">${latest}</th></tr>`;
+  const shown = groups.filter(g=>matchesFilters(g,false));
+  document.getElementById('count').textContent =
+    `Showing ${shown.length} of ${groups.length} indicators`;
+  const latestIdx = years.indexOf(latest);
+  const body = shown.map(g=>{
+    return g.rows.map((r,i)=>{
+      const first = i===0;
+      const v = r.vals[latestIdx];
+      const a = v ? (isNaN(v.n)?0:(0.08+0.55*v.n/100).toFixed(2)) : 0;
+      const final = v
+        ? `<td class="y" style="background:rgba(var(--heat),${a})">${esc(v.raw)}</td>`
+        : '<td class="y"></td>';
+      const ind = first ? `<td class="ind" rowspan="${g.rows.length}"><a href="">${esc(g.name)}</a>` : '';
+      return `<tr class="${first?'first':''}">${ind}<td>${esc(r.response)}</td><td class="sp">${spark(r.vals)}</td>${final}</tr>`;
+    }).join('');
+  }).join('');
+  document.getElementById('tbody').innerHTML = body ||
+    `<tr><td class="empty" colspan="4">No indicators match your filters.</td></tr>`;
+}
+
+/*
+To add topic and currency badges, include this in const ind:
+<span class="topic">${esc(g.topic)}</span>${badge}</td>
+*/
+
+function update(){ renderTopics(); render(); }
+
+document.getElementById('q').addEventListener('input',e=>{ state.q=e.target.value.trim(); update(); });
+document.getElementById('old').addEventListener('change',e=>{
+  state.showOld=e.target.checked;
+  document.getElementById('lblCur').classList.toggle('on',!state.showOld);
+  document.getElementById('lblOld').classList.toggle('on',state.showOld);
+  update();
+});
+document.getElementById('tlist').addEventListener('click',e=>{
+  const b=e.target.closest('.titem'); if(!b) return;
+  state.topics.add(b.dataset.t); update();
+});
+document.getElementById('chosen').addEventListener('click',e=>{
+  const b=e.target.closest('.pill'); if(!b) return;
+  state.topics.delete(b.dataset.t); update();
+});
+
+// Read data.csv from the same directory as this page.
+(async()=>{
+  try{
+    const res = await fetch('data.csv',{cache:'no-store'});
+    if(!res.ok) throw new Error('HTTP '+res.status);
+    load(await res.text(), 'Loaded from data.csv.');
+  }catch(e){
+    document.getElementById('src').textContent = '';
+    document.getElementById('count').innerHTML =
+      'Could not read data.csv ('+esc(e.message)+'). Browsers block this when a page is opened directly from disk (file://). '+
+      'Serve this folder (e.g. <code>python3 -m http.server</code>, then open http://localhost:8000).';
+  }
+})();
+</script>
+</body>
+</html>
