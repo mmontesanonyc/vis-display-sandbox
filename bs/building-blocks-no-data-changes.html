@@ -39,7 +39,7 @@ h1{margin:0 0 6px;font-size:clamp(26px,3.5vw,34px);line-height:1.2}
 .good{background:var(--good-bg);color:var(--good-fg)}.fp{background:var(--fp-bg);color:var(--fp-fg)}
 .table{background:var(--panel);border:1px solid var(--line);border-radius:8px;overflow:hidden}
 [hidden]{display:none!important}
-.ovcard,.gcard{background:var(--panel)}
+.ovcard{background:var(--panel)}
 .wbox{display:flex;flex-direction:column;gap:18px;padding:20px 24px 18px;width:100%}
 .waffle{--cols:25;--rows:4;display:grid;grid-template-columns:repeat(var(--cols),1fr);grid-template-rows:repeat(var(--rows),1fr);grid-auto-flow:column;gap:4px;width:100%;aspect-ratio:calc(var(--cols)/var(--rows))}
 .waffle.wide{--cols:50;--rows:2;gap:2px}
@@ -52,13 +52,10 @@ h1{margin:0 0 6px;font-size:clamp(26px,3.5vw,34px);line-height:1.2}
 .wl:focus-visible{outline:3px solid var(--focus);outline-offset:1px}
 .wl .pct{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums;text-align:right;line-height:1.1}
 .wl .pct small{display:block;white-space:nowrap;font-size:12px;font-weight:500;color:var(--muted)}
-.ovcard .summary,.gcard .summary{margin:0;border:0;border-bottom:1px solid var(--line);border-radius:0}
-.tip{position:fixed;z-index:50;pointer-events:none;padding:8px 12px;background:var(--ink);color:var(--panel);border-radius:6px;font-size:14px;line-height:1.35;box-shadow:0 2px 8px rgba(0,0,0,.25);max-width:260px}
-.tip b{font-weight:700}.tip span{display:block;font-size:12px;opacity:.8}
+.ovcard .summary{margin:0;border:0;border-bottom:1px solid var(--line);border-radius:0}
 .gwrap{display:flex;flex-direction:column;gap:14px;padding:0 24px 20px}
 .grow{display:grid;grid-template-columns:90px minmax(0,1fr);column-gap:14px;align-items:center}
 .glab{font-weight:600}
-#gLabels{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}
 .ov-controls{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;padding-top:6px}
 .ovcard .wlabels{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}
 .ovcard .wl{flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:6px}
@@ -190,7 +187,7 @@ h1{margin:0 0 6px;font-size:clamp(26px,3.5vw,34px);line-height:1.2}
   <section class="panel" id="panel-compare" role="tabpanel" aria-labelledby="tab-compare" hidden>
     <div class="nbbar"><span class="answer-control"><span class="control-label">Answer</span><div class="answer-pills" id="comparePills" role="group" aria-label="Select answer"></div></span></div>
     <div class="compare-controls" aria-label="Comparison options">
-      <div class="compare-field"><label for="compareIndicator">Indicator</label><select id="compareIndicator"><option value="" selected>Select an indicator</option></select></div>
+      <div class="compare-field"><label for="compareIndicator">Indicator</label><select id="compareIndicator"></select></div>
       <div class="compare-field"><label for="compareWith">Compare with</label><select id="compareWith"><option value="" selected>Select a comparison</option></select></div>
     </div>
     <div id="compareChart" aria-live="polite"></div>
@@ -601,7 +598,7 @@ const TOPIC_LIST=[...new Set(ITEMS.map(i=>i.topic))];
 const WORDING={'Self-reported health status':'Would you say that your health is excellent, very good, good, or fair or poor?'};
 const esc=t=>t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
 const compareIndicator=$('compareIndicator'),compareWith=$('compareWith');
-compareIndicator.innerHTML='<option value="" selected>Select an indicator</option>'+ITEMS.map((item,i)=>'<option value="'+i+'">'+esc(item.name)+'</option>').join('');
+compareIndicator.innerHTML=ITEMS.map((item,i)=>'<option value="'+i+'"'+(i===0?' selected':'')+'>'+esc(item.name)+'</option>').join('');
 compareWith.innerHTML='<option value="" selected>Select a comparison</option>'+GDIMS.map((dimension,i)=>'<option value="'+i+'">'+esc(dimension)+'</option>').join('');
 function comparePoints(seed){
   return Array.from({length:30},(_,i)=>{
