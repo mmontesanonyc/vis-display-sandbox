@@ -52,13 +52,17 @@ h1{margin:0 0 6px;font-size:clamp(26px,3.5vw,34px);line-height:1.2}
 .wl:focus-visible{outline:3px solid var(--focus);outline-offset:1px}
 .wl .pct{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums;text-align:right;line-height:1.1}
 .wl .pct small{display:block;white-space:nowrap;font-size:12px;font-weight:500;color:var(--muted)}
-.ovcard .summary,.gcard .summary{margin:0;border:0;border-top:1px solid var(--line);border-radius:0}
+.ovcard .summary,.gcard .summary{margin:0;border:0;border-bottom:1px solid var(--line);border-radius:0}
 .tip{position:fixed;z-index:50;pointer-events:none;padding:8px 12px;background:var(--ink);color:var(--panel);border-radius:6px;font-size:14px;line-height:1.35;box-shadow:0 2px 8px rgba(0,0,0,.25);max-width:260px}
 .tip b{font-weight:700}.tip span{display:block;font-size:12px;opacity:.8}
 .gwrap{display:flex;flex-direction:column;gap:14px;padding:0 24px 20px}
 .grow{display:grid;grid-template-columns:90px minmax(0,1fr);column-gap:14px;align-items:center}
 .glab{font-weight:600}
 #gLabels{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}
+.ov-controls{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;padding-top:6px}
+.ovcard .wlabels{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}
+.ovcard .wl{flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:6px}
+.ovcard .wl .pct{text-align:left}
 .note{margin:8px 0 0;font-size:12px;color:var(--muted)}
 .tabs{display:flex;gap:4px;margin:36px 0 16px;border-bottom:1px solid var(--line);overflow-x:auto}
 .tab{padding:10px 16px;font:inherit;font-weight:600;color:var(--muted);background:none;border:0;border-bottom:3px solid transparent;margin-bottom:-1px;cursor:pointer;white-space:nowrap}
@@ -108,8 +112,8 @@ h1{margin:0 0 6px;font-size:clamp(26px,3.5vw,34px);line-height:1.2}
 .answer-control{display:flex;align-items:center;gap:9px;flex-wrap:wrap}.control-label{font-size:13px;font-weight:600;color:var(--muted)}
 .nbbar select{width:auto}
 .group-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
-.group-bar .dim-control{display:flex;align-items:center;gap:8px;flex:0 0 auto}
-.group-bar .dim-control label{margin:0;white-space:nowrap}
+.group-bar .dim-control,.ov-controls .dim-control{display:flex;align-items:center;gap:8px;flex:0 0 auto}
+.group-bar .dim-control label,.ov-controls .dim-control label{margin:0;white-space:nowrap}
 .group-bar select{width:auto}
 .test-controls{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
 .test-controls .group-bar{margin:0}
@@ -146,8 +150,16 @@ h1{margin:0 0 6px;font-size:clamp(26px,3.5vw,34px);line-height:1.2}
   <h1 id="title">Self-reported health</h1>
   <p class="q-text"><strong style="color:var(--ink)">Question:</strong> <span id="qtext">Would you say that your health is excellent, very good, good, or fair or poor?</span></p>
     <section id="overview" aria-label="Overview">
-    <div class="table ovcard"><div id="ovWaffle"><div class="wbox"><div class="wlabels" id="wLabels" role="group" aria-label="Responses"></div><div class="waffle" id="waffle" role="img" aria-label="Waffle plot: each square is 1% of New Yorkers"></div></div></div>
-    <div class="summary idle" id="summary" aria-live="polite">Hover or click on the display above for a summary.</div></div>
+    <div class="table ovcard" id="ovWaffle">
+      <div class="summary idle" id="summary" aria-live="polite">Hover or click on the display below for a summary.</div>
+      <div class="gwrap" id="ovWrap">
+        <div class="grow"><span class="glab-gap" aria-hidden="true"></span><div class="wlabels" id="wLabels" role="group" aria-label="Responses"></div></div>
+        <div class="grow"><span class="glab">Citywide</span><div class="waffle wide" id="waffle" role="img" aria-label="Waffle plot: each square is 1% of New Yorkers"></div></div>
+        <div class="grow" id="ovGrpRow" hidden><span class="glab" id="gLab1"></span><div class="waffle wide" id="gW1" role="img" aria-label="Waffle plot for the selected group"></div></div>
+        <div class="ov-controls"><span class="dim-control"><label for="gDim">Compare to:</label><select id="gDim"></select></span><span class="dim-control"><label for="gGrp">Show:</label><select id="gGrp"></select></span></div>
+      </div>
+    </div>
+    <p class="note">Each square is 1% of the group, filled in answer order; percentages are rounded to whole squares. Hover or click a square or label to see the exact estimate. Only Race/ethnicity comparisons are available right now; the other breakdowns are planned but inactive. All values are mock data.</p>
   </section>
 
   <div class="tabs" role="tablist" aria-label="Explore further"></div>
@@ -175,13 +187,6 @@ h1{margin:0 0 6px;font-size:clamp(26px,3.5vw,34px);line-height:1.2}
     <p class="note">Trend chart note placeholder | all data are mock data.</p>
   </section>
 
-  <section class="panel" id="panel-group" role="tabpanel" aria-labelledby="tab-group" hidden>
-    <div class="group-bar"><span class="dim-control"><label for="gDim">Show by</label><select id="gDim"></select></span><span class="dim-control"><label for="gGrp">Show:</label><select id="gGrp"></select></span></div>
-    <div class="table gcard">
-      <div class="gwrap" id="gWrap" style="padding-top:20px"><div class="grow"><span class="glab-gap" aria-hidden="true"></span><div class="wlabels" id="gLabels" role="group" aria-label="Responses"></div></div><div class="grow"><span class="glab" id="gLab1"></span><div class="waffle wide" id="gW1" role="img" aria-label="Waffle plot for the selected group"></div></div><div class="grow"><span class="glab">Citywide</span><div class="waffle wide" id="gW2" role="img" aria-label="Waffle plot for all New Yorkers"></div></div></div>
-    </div>
-    <div class="tip" id="gTip" role="tooltip" hidden></div>
-    <p class="note">Hover or click an answer or square to see its values. Each square is 1% of the group, filled in answer order; percentages are rounded to whole squares. Only Race/ethnicity is available right now; the other breakdowns are planned but inactive. All values are mock data.</p></section>
   <section class="panel" id="panel-compare" role="tabpanel" aria-labelledby="tab-compare" hidden>
     <div class="nbbar"><span class="answer-control"><span class="control-label">Answer</span><div class="answer-pills" id="comparePills" role="group" aria-label="Select answer"></div></span></div>
     <div class="compare-controls" aria-label="Comparison options">
@@ -270,28 +275,45 @@ function cellsHTML(cnt){
   return h;
 }
 
-/* Overview: waffle plot */
+/* Overview waffle with optional group comparison (mock data) */
+const GCATS=['Asian','Black','Latino','White'];
+const GDIMS=['Race/ethnicity','Education','Employment status','Household poverty','Neighborhood poverty','Marital status','US born or not'];
+$('gDim').innerHTML=GDIMS.map((d,i)=>'<option value="'+d+'"'+(i===0?' selected':' disabled')+'>'+d+'</option>').join('');
+$('gGrp').innerHTML='<option value="" selected>None</option>'+GCATS.map((g,i)=>'<option value="'+i+'">'+g+'</option>').join('');
+// shares across the four answers for each group, normalised to 100%
+const GVAL=GCATS.map((_,c)=>{const q=rng(700+c*29),v=ROWS.map(r=>Math.max(4,r.mean+gauss(q)*3.5)),t=v.reduce((a,b)=>a+b);return v.map(x=>x/t*100)});
+const CITY=ROWS.map(r=>r.mean);
 let pinned=null;
-(function(){
-  $('waffle').innerHTML=cellsHTML(counts(ROWS.map(r=>r.mean)));
-  $('wLabels').innerHTML=ROWS.map((r,i)=>'<button type="button" class="wl" data-i="'+i+'"><span class="badge '+r.key+'">'+r.name+'</span><span class="pct" style="color:var(--'+r.key+'-fg)">'+r.mean.toFixed(1)+'%</span></button>').join('');
-})();
-function waffleHL(i){
-  $('waffle').classList.toggle('dim',i!=null);
-  document.querySelectorAll('#waffle .cell').forEach(c=>c.classList.toggle('on',+c.dataset.i===i));
-  document.querySelectorAll('#wLabels .wl').forEach(b=>b.classList.toggle('on',+b.dataset.i===i));
+const grpIdx=()=>$('gGrp').value===''?null:+$('gGrp').value;
+function drawOv(){
+  const c=grpIdx(),g=c==null?null:GVAL[c];
+  $('waffle').innerHTML=cellsHTML(counts(CITY));
+  $('ovGrpRow').hidden=c==null;
+  if(c!=null){$('gLab1').textContent=GCATS[c];$('gW1').innerHTML=cellsHTML(counts(g))}
+  $('wLabels').innerHTML=ROWS.map((r,i)=>'<button type="button" class="wl" data-i="'+i+'"><span class="badge '+r.key+'">'+r.name+'</span><span class="pct" style="color:var(--'+r.key+'-fg)">'+CITY[i].toFixed(1)+'%'+(g?'<small>'+GCATS[c]+' '+g[i].toFixed(1)+'%</small>':'')+'</span></button>').join('');
+  ovShow(pinned);
 }
 function ovShow(i){
-  const box=$('summary');box.classList.toggle('idle',i==null);waffleHL(i);
-  if(i==null){box.textContent='Hover or click on the display above for a summary.';return}
-  const r=ROWS[i],c=ci(r,L);
-  box.innerHTML='<span>When surveyed, '+fgT(r,c.est.toFixed(1)+'%')+' of New Yorkers say that their health is '+fgT(r,r.name.toLowerCase())+'.<span class="s-ci">95% confidence interval: '+c.lo.toFixed(1)+'\u2013'+c.hi.toFixed(1)+'% (mock data)</span></span>';
+  const c=grpIdx(),box=$('summary');
+  box.classList.toggle('idle',i==null);
+  ['waffle','gW1'].forEach(id=>{$(id).classList.toggle('dim',i!=null);$(id).querySelectorAll('.cell').forEach(x=>x.classList.toggle('on',+x.dataset.i===i))});
+  $('wLabels').querySelectorAll('.wl').forEach(b=>b.classList.toggle('on',+b.dataset.i===i));
+  if(i==null){box.textContent='Hover or click on the display below for a summary.';return}
+  const r=ROWS[i];
+  if(c!=null){
+    box.innerHTML='<span>Among '+GCATS[c]+' New Yorkers, '+fgT(r,GVAL[c][i].toFixed(1)+'%')+' say that their health is '+fgT(r,r.name.toLowerCase())+', compared with '+fgT(r,CITY[i].toFixed(1)+'%')+' citywide.<span class="s-ci">Mock data</span></span>';
+  }else{
+    const e=ci(r,L);
+    box.innerHTML='<span>When surveyed, '+fgT(r,e.est.toFixed(1)+'%')+' of New Yorkers say that their health is '+fgT(r,r.name.toLowerCase())+'.<span class="s-ci">95% confidence interval: '+e.lo.toFixed(1)+'\u2013'+e.hi.toFixed(1)+'% (mock data)</span></span>';
+  }
 }
-const wBox=$('ovWaffle'),wOf=e=>{const t=e.target.closest('[data-i]');return t?+t.dataset.i:null};
+const wBox=$('ovWaffle'),wOf=e=>{const t=e.target.closest('#ovWrap [data-i]');return t?+t.dataset.i:null};
 wBox.addEventListener('mouseover',e=>{const i=wOf(e);if(i!=null&&pinned==null)ovShow(i)});
 wBox.addEventListener('mouseleave',()=>{if(pinned==null)ovShow(null)});
 wBox.addEventListener('focusin',e=>{const i=wOf(e);if(i!=null&&pinned==null)ovShow(i)});
 wBox.addEventListener('click',e=>{const i=wOf(e);if(i==null)return;pinned=(pinned===i)?null:i;ovShow(pinned)});
+$('gGrp').addEventListener('change',()=>{pinned=null;drawOv()});
+drawOv();
 
 /* Over time: each estimate gets a vertical strip of 42 dots (one per neighborhood) */
 $('timePills').innerHTML=ROWS.map(r=>'<button type="button" class="answer-pill '+r.key+'" data-key="'+r.key+'" aria-pressed="false">'+r.name+'</button>').join('');
@@ -375,47 +397,12 @@ nbShow(-1);
 $('nbPills').innerHTML=ROWS.map(r=>'<button type="button" class="answer-pill '+r.key+'" data-key="'+r.key+'" aria-pressed="false">'+r.name+'</button>').join('');
 $('nbPills').addEventListener('click',e=>{const b=e.target.closest('.answer-pill');if(b)select(b.dataset.key)});
 
-/* By group: two waffle rows, selected group on top, Citywide below (mock data) */
-const GCATS=['Asian','Black','Latino','White'];
-const GDIMS=['Race/ethnicity','Age','Borough','Education','Employment status','Household poverty','Neighborhood poverty','Marital status','US born or not'];
-$('gDim').innerHTML=GDIMS.map((d,i)=>'<option value="'+d+'"'+(i===0?' selected':' disabled')+'>'+d+'</option>').join('');
-$('gGrp').innerHTML=GCATS.map((g,i)=>'<option value="'+i+'"'+(i===0?' selected':'')+'>'+g+'</option>').join('');
-// shares across the four answers for each group, normalised to 100%
-const GVAL=GCATS.map((_,c)=>{const q=rng(700+c*29),v=ROWS.map(r=>Math.max(4,r.mean+gauss(q)*3.5)),t=v.reduce((a,b)=>a+b);return v.map(x=>x/t*100)});
-const CITY=ROWS.map(r=>r.mean);
-let gPin=null;
-function drawGroup(){
-  const c=+$('gGrp').value,g=GVAL[c];
-  $('gLab1').textContent=GCATS[c];
-  $('gW1').innerHTML=cellsHTML(counts(g));$('gW2').innerHTML=cellsHTML(counts(CITY));
-  $('gLabels').innerHTML=ROWS.map((r,i)=>'<button type="button" class="wl" data-i="'+i+'"><span class="badge '+r.key+'">'+r.name+'</span></button>').join('');
-  gShow(null);
-}
-function gShow(i,el){
-  const c=+$('gGrp').value,tip=$('gTip');
-  ['gW1','gW2'].forEach(id=>{$(id).classList.toggle('dim',i!=null);$(id).querySelectorAll('.cell').forEach(x=>x.classList.toggle('on',+x.dataset.i===i))});
-  $('gLabels').querySelectorAll('.wl').forEach(b=>b.classList.toggle('on',+b.dataset.i===i));
-  if(i==null||!el){tip.hidden=true;return}
-  const r=ROWS[i];
-  tip.innerHTML='<b>'+r.name+'</b><span>'+GCATS[c]+': '+GVAL[c][i].toFixed(1)+'%</span><span>Citywide: '+CITY[i].toFixed(1)+'% (mock data)</span>';
-  tip.hidden=false;
-  const b=el.getBoundingClientRect(),w=tip.offsetWidth,h=tip.offsetHeight;
-  tip.style.left=Math.max(8,Math.min(innerWidth-w-8,b.left+b.width/2-w/2))+'px';
-  tip.style.top=(b.top-h-8>8?b.top-h-8:b.bottom+8)+'px';
-}
-const gBox=$('panel-group'),gEl=e=>e.target.closest('.gcard [data-i]');
-gBox.addEventListener('mouseover',e=>{const t=gEl(e);if(t&&gPin==null)gShow(+t.dataset.i,t)});
-gBox.addEventListener('mouseleave',()=>{if(gPin==null)gShow(null)});
-gBox.addEventListener('focusin',e=>{const t=gEl(e);if(t&&gPin==null)gShow(+t.dataset.i,t)});
-gBox.addEventListener('click',e=>{const t=gEl(e);if(!t)return;const i=+t.dataset.i;gPin=(gPin===i)?null:i;gShow(gPin,gPin==null?null:t)});
-window.addEventListener('scroll',()=>{if(gPin==null)gShow(null)},{passive:true});
-$('gGrp').addEventListener('change',()=>{gPin=null;drawGroup()});
 function select(key){
   cur=ROWS.find(r=>r.key===key);
   ['timeCard','nbTrend'].forEach(id=>$(id).style.setProperty('--c','var(--'+key+'-dot)'));
   $('nbPills').querySelectorAll('.answer-pill').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.key===key)));
   $('comparePills').querySelectorAll('.answer-pill').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.key===key)));
-  drawTime();paintMap();drawNbChart();drawGroup();
+  drawTime();paintMap();drawNbChart();drawOv();
   drawCompareChart();
   if($('testSummary')){renderTestTable();testSummaryDefault()}
 }
@@ -496,7 +483,7 @@ document.querySelector('#panel-test tbody').addEventListener('mouseleave',()=>{
 });
 
 /* Tabs */
-const TABS=[['time','Over time'],['group','By group'],['nb','By Neighborhood'],['compare','Compare indicators'],['test','Test differences']];
+const TABS=[['time','Over time'],['nb','By Neighborhood'],['compare','Compare indicators'],['test','Test differences']];
 const tabBar=document.querySelector('.tabs');
 TABS.forEach(([id,label],i)=>{const t=document.createElement('button');t.className='tab';t.id='tab-'+id;t.setAttribute('role','tab');t.setAttribute('aria-controls','panel-'+id);t.textContent=label;t.dataset.id=id;tabBar.appendChild(t)});
 const tabs=[...tabBar.children];
