@@ -16,14 +16,15 @@ html{scroll-padding-top:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--font)}
 .app{display:grid;grid-template-columns:260px minmax(0,1fr);min-height:100vh}
-aside{background:var(--panel);border-right:1px solid var(--line);padding:28px 20px}
+aside{background:var(--panel);border-right:1px solid var(--line);padding:28px 20px;display:flex;flex-direction:column;position:sticky;top:0;height:100vh;overflow-y:auto;align-self:start}
 aside h2{margin:0 0 20px;font-size:16px}
 label{display:block;margin-bottom:6px;font-size:13px;font-weight:600;color:var(--muted)}
 select{width:100%;padding:9px 12px;font:inherit;font-size:15px;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:6px}
 .field{margin-bottom:18px}
-.related{margin-top:28px;padding-top:20px;border-top:1px solid var(--line)}
+.related{margin-top:auto;padding-top:20px;border-top:1px solid var(--line)}
+.related ul:last-child{margin-bottom:0}
 .related h3{margin:0 0 6px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
-.related ul{list-style:none;margin:0 0 18px;padding:0}
+.related ul{list-style:none;margin:0 0 14px;padding:0}
 .related a{display:block;padding:6px 0;color:var(--ink);text-decoration:none;font-size:15px}
 .related a:hover{text-decoration:underline}
 main{padding:40px clamp(20px,4vw,56px);max-width:1040px;min-width:0}
@@ -37,42 +38,28 @@ h1{margin:0 0 6px;font-size:clamp(26px,3.5vw,34px);line-height:1.2}
 .excellent{background:var(--excellent-bg);color:var(--excellent-fg)}.vgood{background:var(--vgood-bg);color:var(--vgood-fg)}
 .good{background:var(--good-bg);color:var(--good-fg)}.fp{background:var(--fp-bg);color:var(--fp-fg)}
 .table{background:var(--panel);border:1px solid var(--line);border-radius:8px;overflow:hidden}
-.head,.row,.axis{display:grid;grid-template-columns:140px minmax(0,1fr) 64px;column-gap:14px;padding:0 16px;align-items:center}
-.head{padding-block:10px;font-size:14px;font-weight:600;color:var(--muted);border-bottom:1px solid var(--line)}
-.head span:last-child,.val{text-align:right}
-.row{min-height:60px;border-bottom:1px solid var(--line);cursor:pointer}
-.row:hover,.row.on{background:var(--sel)}
-.row:focus-visible{outline:3px solid var(--focus);outline-offset:-3px}
-.val{font-weight:600;font-size:18px;font-variant-numeric:tabular-nums}
-.strip{position:relative;height:48px}
-.pt{position:absolute;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;opacity:.4}
-.mean{position:absolute;top:2px;bottom:2px;width:3px;margin-left:-1.5px;border-radius:2px;background:var(--ink)}
-.axis{padding-block:6px 10px;font-size:12px;color:var(--muted)}
-.axis div{position:relative;height:16px;grid-column:2}
-.axis span{position:absolute;transform:translateX(-50%)}
 [hidden]{display:none!important}
-.ov-bar{display:flex;justify-content:flex-end;margin:0 0 10px}
-.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--panel)}
-.seg-btn{padding:8px 16px;font:inherit;font-size:14px;font-weight:600;color:var(--muted);background:none;border:0;cursor:pointer}
-.seg-btn+.seg-btn{border-left:1px solid var(--line)}
-.seg-btn[aria-pressed="true"]{background:var(--ink);color:var(--panel)}
-.seg-btn:focus-visible{outline:3px solid var(--focus);outline-offset:-3px}
-.ovcard{height:330px;background:var(--panel)}
-.ovcard>div{height:100%}
-#ovWaffle{display:flex;align-items:center;justify-content:center}
-#ovDots{display:flex;flex-direction:column}
-#ovDots #rows{flex:1;display:flex;flex-direction:column;min-height:0}
-#ovDots .row{flex:1;min-height:0}
-.wbox{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:20px 24px;padding:20px 24px;width:100%}
-@media (max-width:720px){.ovcard{height:430px}}
-.waffle{display:grid;grid-template-columns:repeat(15,1fr);grid-template-rows:repeat(7,1fr);grid-auto-flow:column;gap:4px;flex:0 1 540px;width:min(100%,540px);aspect-ratio:15/7}
+.ovcard,.gcard{background:var(--panel)}
+.wbox{display:flex;flex-direction:column;gap:18px;padding:20px 24px 18px;width:100%}
+.waffle{--cols:25;--rows:4;display:grid;grid-template-columns:repeat(var(--cols),1fr);grid-template-rows:repeat(var(--rows),1fr);grid-auto-flow:column;gap:4px;width:100%;aspect-ratio:calc(var(--cols)/var(--rows))}
+.waffle.wide{--cols:50;--rows:2;gap:2px}
 .cell{border-radius:3px;background:var(--c);cursor:pointer;transition:opacity .15s}
+.waffle.wide .cell{border-radius:2px}
 .waffle.dim .cell:not(.on){opacity:.22}
-.wlabels{display:flex;flex-direction:column;gap:4px;min-width:210px}
-.wl{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:8px 10px;border:0;border-radius:8px;background:none;font:inherit;color:inherit;text-align:left;cursor:pointer}
+.wlabels{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:6px}
+.wl{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 8px;border:0;border-radius:8px;background:none;font:inherit;color:inherit;text-align:left;cursor:pointer}
 .wl:hover,.wl.on{background:var(--sel)}
 .wl:focus-visible{outline:3px solid var(--focus);outline-offset:1px}
-.wl .pct{font-size:26px;font-weight:700;font-variant-numeric:tabular-nums}
+.wl .pct{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums;text-align:right;line-height:1.1}
+.wl .pct small{display:block;white-space:nowrap;font-size:12px;font-weight:500;color:var(--muted)}
+.ovcard .summary{margin:0;border:0;border-bottom:1px solid var(--line);border-radius:0}
+.ov-controls{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;padding-top:6px}
+.gwrap{display:flex;flex-direction:column;gap:14px;padding:20px 24px 20px}
+.grow{display:grid;grid-template-columns:90px minmax(0,1fr);column-gap:14px;align-items:center}
+.glab{font-weight:600}
+.ovcard .wlabels{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}
+.ovcard .wl{flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:6px}
+.ovcard .wl .pct{text-align:left}
 .note{margin:8px 0 0;font-size:12px;color:var(--muted)}
 .tabs{display:flex;gap:4px;margin:36px 0 16px;border-bottom:1px solid var(--line);overflow-x:auto}
 .tab{padding:10px 16px;font:inherit;font-weight:600;color:var(--muted);background:none;border:0;border-bottom:3px solid transparent;margin-bottom:-1px;cursor:pointer;white-space:nowrap}
@@ -96,8 +83,8 @@ h1{margin:0 0 6px;font-size:clamp(26px,3.5vw,34px);line-height:1.2}
 .answer-control{display:flex;align-items:center;gap:9px;flex-wrap:wrap}.control-label{font-size:13px;font-weight:600;color:var(--muted)}
 .nbbar select{width:auto}
 .group-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
-.group-bar .dim-control{display:flex;align-items:center;gap:8px;flex:0 0 auto}
-.group-bar .dim-control label{margin:0;white-space:nowrap}
+.group-bar .dim-control,.ov-controls .dim-control{display:flex;align-items:center;gap:8px;flex:0 0 auto}
+.group-bar .dim-control label,.ov-controls .dim-control label{margin:0;white-space:nowrap}
 .group-bar select{width:auto}
 .answer-pills{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
 .answer-pill{border:1px solid var(--line);border-radius:999px;padding:7px 13px;font:600 14px var(--font);cursor:pointer;background:var(--panel);color:var(--muted);white-space:nowrap}
@@ -118,11 +105,7 @@ h1{margin:0 0 6px;font-size:clamp(26px,3.5vw,34px);line-height:1.2}
 .uhf{stroke:#fff;stroke-width:.6;cursor:pointer;stroke-linejoin:round}
 .uhf:hover{stroke:var(--ink);stroke-width:1.5}.uhf.sel{stroke:var(--ink);stroke-width:2.2}
 #map{display:block;width:100%;height:auto}
-.legend{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);margin-top:8px}
-.legend .bar{flex:1;height:10px;border-radius:5px;border:1px solid var(--line)}
-@media (max-width:720px){.nb{grid-template-columns:1fr}.app{grid-template-columns:1fr}aside{border-right:0;border-bottom:1px solid var(--line)}
-.head,.axis{display:none}.row{grid-template-columns:1fr 56px;grid-template-areas:"n v" "s s";padding:8px 12px}
-.rname{grid-area:n}.strip{grid-area:s}.val{grid-area:v}}
+@media (max-width:720px){.nb{grid-template-columns:1fr}.app{grid-template-columns:1fr}aside{border-right:0;border-bottom:1px solid var(--line);position:static;height:auto}.related{margin-top:28px}.grow{grid-template-columns:1fr;row-gap:4px}.glab-gap{display:none}}
 </style></head>
 <body><div class="app">
 <aside aria-label="Filters">
@@ -138,18 +121,17 @@ h1{margin:0 0 6px;font-size:clamp(26px,3.5vw,34px);line-height:1.2}
 <main>
   <h1 id="title">Self-reported health</h1>
   <p class="q-text"><strong style="color:var(--ink)">Question:</strong> <span id="qtext">Would you say that your health is excellent, very good, good, or fair or poor?</span></p>
-  <div class="summary idle" id="summary">Hover or click on the display below for a summary.</div>
-
-  <section id="overview" aria-label="Overview">
-    <div class="ov-bar"><div class="seg" role="group" aria-label="Overview display"><button type="button" class="seg-btn" data-view="waffle" aria-pressed="true">Waffle plot</button><button type="button" class="seg-btn" data-view="dots" aria-pressed="false">Dots &amp; tick</button></div></div>
-    <div class="table ovcard"><div id="ovWaffle"><div class="wbox"><div class="waffle" id="waffle" role="img" aria-label="Waffle plot: each square is 1% of New Yorkers"></div><div class="wlabels" id="wLabels" role="group" aria-label="Responses"></div></div></div>
-    <div id="ovDots" hidden>
-      <div class="head" aria-hidden="true"><span>Response</span><!--<span>Estimate (line) and 200 simulated draws (mock)</span>--><span>NYC</span></div>
-      <div id="rows" role="group" aria-label="Responses"></div>
-      <div class="axis" aria-hidden="true"><div id="ticks"></div></div>
-    </div></div>
-    <p class="note" id="noteWaffle">Each square is 1% of New Yorkers, filled in answer order; percentages are rounded to whole squares. Hover or click a square or label to see the exact estimate. All data are mock data.</p>
-    <p class="note" id="noteDots" hidden>The plot above shows typical outcomes for ‘self-reported health’ for all people in NYC. The vertical reference line shows the typical (mean, or average) value. Each dot shows an answer for a neighborhood times a [second group] for the most recent year. All data are mock data.</p>
+    <section id="overview" aria-label="Overview">
+    <div class="table ovcard" id="ovWaffle">
+      <div class="summary idle" id="summary" aria-live="polite">Hover or click on the display below for a summary.</div>
+      <div class="gwrap" id="ovWrap">
+        <div class="grow"><span class="glab-gap" aria-hidden="true"></span><div class="wlabels" id="wLabels" role="group" aria-label="Responses"></div></div>
+        <div class="grow"><span class="glab">Citywide</span><div class="waffle wide" id="waffle" role="img" aria-label="Waffle plot: each square is 1% of New Yorkers"></div></div>
+        <div class="grow" id="ovGrpRow" hidden><span class="glab" id="gLab1"></span><div class="waffle wide" id="gW1" role="img" aria-label="Waffle plot for the selected group"></div></div>
+        <div class="ov-controls"><span class="dim-control"><label for="gDim">Compare to:</label><select id="gDim"></select></span><span class="dim-control"><label for="gGrp">Show:</label><select id="gGrp"></select></span></div>
+      </div>
+    </div>
+    <p class="note">Each square is 1% of the group, filled in answer order; percentages are rounded to whole squares. Hover or click a square or label to see the exact estimate. Only Race/ethnicity comparisons are available right now; the other breakdowns are planned but inactive. All data are mock data.</p>
   </section>
 
   <div class="tabs" role="tablist" aria-label="Explore further"></div>
@@ -158,7 +140,6 @@ h1{margin:0 0 6px;font-size:clamp(26px,3.5vw,34px);line-height:1.2}
     <div class="nbbar"><span class="answer-control"><span class="control-label">Answer</span><div class="answer-pills" id="nbPills" role="group" aria-label="Select answer"></div></span></div>
     <div class="nb">
       <div class="chart-card" id="mapCard"><svg id="map" viewBox="0 0 400 399" role="img" aria-label="Choropleth map of the 42 UHF neighborhoods; click one to see its trend"></svg>
-        <div class="legend" aria-hidden="true"><span id="legMin"></span><span class="bar" id="legBar"></span><span id="legMax"></span></div>
         <div class="nbsum" id="nbSum" aria-live="polite"></div></div>
       <div class="chart-card" id="nbTrend"><p class="chart-head" id="nbHead"></p>
         <div class="chart-key" id="nbChartKey" aria-hidden="true"></div>
@@ -177,7 +158,6 @@ h1{margin:0 0 6px;font-size:clamp(26px,3.5vw,34px);line-height:1.2}
     <p class="note">Trend chart note placeholder | all data are mock data.</p>
   </section>
 
-  <section class="panel" id="panel-group" role="tabpanel" aria-labelledby="tab-group" hidden><div class="group-bar"><span class="dim-control"><label for="gDim">Show by</label><select id="gDim"></select></span><div class="answer-pills" id="gPills" role="group" aria-label="Select answer"></div></div><div class="table"><div class="head" aria-hidden="true"><span>Group</span><!--<span>Estimate (line) and 200 simulated draws (mock)</span>--><span>Est.</span></div><div id="gRows" role="group" aria-label="Groups"></div><div class="axis" aria-hidden="true"><div id="gTicks"></div></div></div><p class="note">Only Race/ethnicity is available right now; the other breakdowns are planned but inactive. All values are mock data.</p></section>
   <section class="panel" id="panel-compare" role="tabpanel" aria-labelledby="tab-compare" hidden>
     <div class="compare-controls" aria-label="Comparison options">
       <div class="compare-field"><label for="compareIndicator">Indicator</label><select id="compareIndicator" disabled aria-disabled="true"><option selected>Select an indicator</option></select></div>
@@ -208,67 +188,27 @@ function draws(r,p,n=200,k=1){const c=ci(r,p),q=rng(900+ROWS.indexOf(r)*31+p*7);
 const fgT=(r,t)=>'<b style="color:var(--'+r.key+'-fg)">'+t+'</b>';
 let cur=ROWS[0];
 
-/* Overview: percent positions, so no measuring is needed */
-const host=$('rows');
-ROWS.forEach((r,i)=>{
-  const b=document.createElement('div');b.className='row';b.tabIndex=0;b.dataset.i=i;
-  const c=ci(r,L);
-  b.innerHTML='<span class="rname"><span class="badge '+r.key+'">'+r.name+'</span></span><span class="strip">'+
-    draws(r,L,200,8).map(o=>'<span class="pt" style="left:'+(o.v/MAX*100)+'%;top:calc(50% + '+(o.j*19).toFixed(1)+'px);background:var(--'+r.key+'-dot)"></span>').join('')+
-    '<span class="mean" style="left:'+(c.est/MAX*100)+'%"></span></span><span class="val">'+c.est.toFixed(1)+'%</span>';
-  host.appendChild(b);
-});
-for(let p=0;p<=MAX;p+=10){const s=document.createElement('span');s.textContent=p+'%';s.style.left=p/MAX*100+'%';$('ticks').appendChild(s)}
-let pinned=null;
-function ovShow(i){
-  const box=$('summary');box.classList.toggle('idle',i==null);
-  host.querySelectorAll('.row').forEach((el,k)=>el.classList.toggle('on',k===i));waffleHL(i);
-  if(i==null){box.textContent='Hover or click on the display below for a summary.';return}
-  const r=ROWS[i],c=ci(r,L);
-  box.innerHTML='<span>When surveyed, '+fgT(r,c.est.toFixed(1)+'%')+' of New Yorkers say that their health is '+fgT(r,r.name.toLowerCase())+'.<span class="s-ci">95% confidence interval: '+c.lo.toFixed(1)+'\u2013'+c.hi.toFixed(1)+'% (mock data)</span></span>';
-}
-const rowOf=e=>{const r=e.target.closest('.row');return r?+r.dataset.i:null};
-host.addEventListener('mouseover',e=>{const i=rowOf(e);if(i!=null&&pinned==null)ovShow(i)});
-host.addEventListener('mouseleave',()=>{if(pinned==null)ovShow(null)});
-host.addEventListener('focusin',e=>{if(pinned==null)ovShow(rowOf(e))});
-host.addEventListener('click',e=>{const i=rowOf(e);pinned=(pinned===i)?null:i;ovShow(pinned)});
-host.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();const i=rowOf(e);pinned=(pinned===i)?null:i;ovShow(pinned)}});
-
-/* Overview: waffle plot (default) and display toggle */
-(function(){
-  const tot=ROWS.reduce((a,r)=>a+r.mean,0),raw=ROWS.map(r=>r.mean/tot*100),cnt=raw.map(Math.floor);
+/* Waffle helpers: 100 squares, largest-remainder rounding */
+function counts(vals){
+  const tot=vals.reduce((a,b)=>a+b,0),raw=vals.map(v=>v/tot*100),cnt=raw.map(Math.floor);
   let rest=100-cnt.reduce((a,b)=>a+b,0);
   raw.map((v,i)=>[v-Math.floor(v),i]).sort((a,b)=>b[0]-a[0]).forEach(([,i])=>{if(rest>0){cnt[i]++;rest--}});
-  let k=0,cells='';
-  ROWS.forEach((r,i)=>{for(let c=0;c<cnt[i];c++,k++)cells+='<span class="cell" data-i="'+i+'" style="--c:var(--'+r.key+'-dot)"></span>'});
-  $('waffle').innerHTML=cells;
-  $('wLabels').innerHTML=ROWS.map((r,i)=>'<button type="button" class="wl" data-i="'+i+'"><span class="badge '+r.key+'">'+r.name+'</span><span class="pct" style="color:var(--'+r.key+'-fg)">'+r.mean.toFixed(1)+'%</span></button>').join('');
-})();
-function waffleHL(i){
-  $('waffle').classList.toggle('dim',i!=null);
-  document.querySelectorAll('#waffle .cell').forEach(c=>c.classList.toggle('on',+c.dataset.i===i));
-  document.querySelectorAll('#wLabels .wl').forEach(b=>b.classList.toggle('on',+b.dataset.i===i));
+  return cnt;
 }
-const wBox=$('ovWaffle'),wOf=e=>{const t=e.target.closest('[data-i]');return t?+t.dataset.i:null};
-wBox.addEventListener('mouseover',e=>{const i=wOf(e);if(i!=null&&pinned==null)ovShow(i)});
-wBox.addEventListener('mouseleave',()=>{if(pinned==null)ovShow(null)});
-wBox.addEventListener('focusin',e=>{const i=wOf(e);if(i!=null&&pinned==null)ovShow(i)});
-wBox.addEventListener('click',e=>{const i=wOf(e);if(i==null)return;pinned=(pinned===i)?null:i;ovShow(pinned)});
-document.querySelectorAll('.ov-bar .seg-btn').forEach(b=>b.addEventListener('click',()=>{
-  const w=b.dataset.view==='waffle';
-  document.querySelectorAll('.ov-bar .seg-btn').forEach(x=>x.setAttribute('aria-pressed',x===b));
-  $('ovWaffle').hidden=!w;$('noteWaffle').hidden=!w;$('ovDots').hidden=w;$('noteDots').hidden=w;
-  pinned=null;ovShow(null);
-}));
+function cellsHTML(cnt){
+  let h='';
+  ROWS.forEach((r,i)=>{for(let c=0;c<cnt[i];c++)h+='<span class="cell" data-i="'+i+'" style="--c:var(--'+r.key+'-dot)"></span>'});
+  return h;
+}
 
-/* Over time: each estimate gets a vertical strip of 200 jittered dots */
+/* Over time: each estimate gets a vertical strip of 42 dots (one per neighborhood) */
 $('timePills').innerHTML=ROWS.map(r=>'<button type="button" class="answer-pill '+r.key+'" data-key="'+r.key+'" aria-pressed="false">'+r.name+'</button>').join('');
 $('timePills').addEventListener('click',e=>{const b=e.target.closest('.answer-pill');if(b)select(b.dataset.key)});
 function drawTime(){
   $('timePills').querySelectorAll('.answer-pill').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.key===cur.key)));
   $('chartHead').innerHTML='<b>'+cur.name+'</b>: distribution of neighborhood estimates over time';
   const W=800,H=480,m={l:48,r:16,t:24,b:38},iw=W-m.l-m.r,ih=H-m.t-m.b,n=YEARS.length,slot=iw/n,half=slot*.18,key=cur.key;
-  const D=YEARS.map((_,p)=>draws(cur,p,200,2.8)),all=D.flat().map(o=>o.v);
+  const D=YEARS.map((_,p)=>draws(cur,p,42,2.8)),all=D.flat().map(o=>o.v);
   const lo=Math.floor((Math.min(...all)-1)/2)*2,hi=Math.ceil((Math.max(...all)+1)/2)*2,step=(hi-lo)>14?5:2;
   const x=i=>m.l+slot*(i+.5),y=v=>m.t+ih-(v-lo)/(hi-lo)*ih;
   let g='';
@@ -295,35 +235,25 @@ function paintMap(){
   const E=nbVals[ROWS.indexOf(cur)],mn=Math.min(...E),mx=Math.max(...E),col='var(--'+cur.key+'-dot)';
   mapEl.querySelectorAll('.uhf').forEach(p=>{const i=+p.dataset.i;p.style.fill=col;p.style.fillOpacity=.2+.75*(E[i]-mn)/((mx-mn)||1);p.classList.toggle('sel',i===sel)});
   const sp=mapEl.querySelector('.uhf.sel');if(sp)mapEl.appendChild(sp);
-  $('legBar').style.background='linear-gradient(90deg,color-mix(in srgb,'+col+' 20%,transparent),'+col+')';
-  $('legMin').textContent=mn.toFixed(1)+'%';$('legMax').textContent=mx.toFixed(1)+'%';
 }
 function nbShow(i){
   const b=$('nbSum');
   if(i<0){b.textContent='Hover over a neighborhood for a summary; click one to chart it.';return}
-  const s=nbSeries(i)[L],cmp=(s.lo<=cur.mean&&cur.mean<=s.hi)?'about the same as':(s.est>cur.mean?'higher than':'lower than');
-  b.innerHTML='<span>In '+UHF[i][1]+', '+fgT(cur,s.est.toFixed(1)+'%')+' of residents report '+fgT(cur,cur.name.toLowerCase())+' health \u2013 <b>'+cmp+'</b> the NYC average.</span>';
+  const s=nbSeries(i)[L];
+  b.innerHTML='<span>In '+UHF[i][1]+', '+fgT(cur,s.est.toFixed(1)+'%')+' of residents report '+fgT(cur,cur.name.toLowerCase())+' health.</span>';
 }
 function drawNbChart(){
   const selected=cur,S=nbSeries(sel,selected),others=ROWS.filter(r=>r!==selected).map(answer=>({answer,series:nbSeries(sel,answer)}));
   const key=selected.key,col='var(--'+key+'-dot)',W=640,H=380,m={l:48,r:20,t:20,b:34},iw=W-m.l-m.r,ih=H-m.t-m.b,n=YEARS.length;
-  $('nbHead').innerHTML='<b>'+UHF[sel][1]+'</b>: <span class="badge '+key+'" style="padding:2px 10px;font-size:13px">'+selected.name+'</span> over time';
+  $('nbHead').innerHTML='<b>'+UHF[sel][1]+'</b>';
   const allSeries=[{answer:selected,series:S},...others];
-  const vals=allSeries.flatMap(o=>o.series.flatMap(v=>[v.lo,v.hi]));
+  const vals=S.flatMap(v=>[v.lo,v.hi]).concat(others.flatMap(o=>o.series.map(v=>v.est)));
   const lo=Math.max(0,Math.floor((Math.min(...vals)-1)/2)*2),hi=Math.ceil((Math.max(...vals)+1)/2)*2,step=(hi-lo)>14?5:2;
   const x=i=>m.l+iw*(i+.5)/n,y=v=>m.t+ih-(v-lo)/(hi-lo)*ih;let g='';
   for(let p=Math.ceil(lo/step)*step;p<=hi;p+=step)g+='<line x1="'+m.l+'" x2="'+(W-m.r)+'" y1="'+y(p)+'" y2="'+y(p)+'" style="stroke:var(--line)"/><text x="'+(m.l-8)+'" y="'+(y(p)+4)+'" text-anchor="end" font-size="12" style="fill:var(--muted)">'+p+'%</text>';
   YEARS.forEach((yr,i)=>g+='<text x="'+x(i)+'" y="'+(H-10)+'" text-anchor="middle" font-size="13" style="fill:var(--ink)">'+yr+'</text>');
 
-  // Draw the non-selected answers first, with subdued color-matched confidence bands.
-  others.forEach(({answer,series})=>{
-    const otherCol='var(--'+answer.key+'-dot)',up=series.map((o,i)=>x(i)+','+y(o.hi)),dn=series.map((o,i)=>x(i)+','+y(o.lo));
-    g+='<polygon points="'+up.concat(dn.slice().reverse()).join(' ')+'" style="fill:'+otherCol+';fill-opacity:.055;stroke:none"/>'+
-       '<polyline fill="none" stroke-width="1" style="stroke:'+otherCol+';stroke-opacity:.16" points="'+up.join(' ')+'"/>'+
-       '<polyline fill="none" stroke-width="1" style="stroke:'+otherCol+';stroke-opacity:.16" points="'+dn.join(' ')+'"/>';
-  });
-
-  // Keep the selected answer's confidence interval neutral gray and visually dominant.
+  // Only the selected answer gets a confidence interval (neutral gray, visually dominant).
   const up=S.map((o,i)=>x(i)+','+y(o.hi)),dn=S.map((o,i)=>x(i)+','+y(o.lo));
   g+='<polygon points="'+up.concat(dn.slice().reverse()).join(' ')+'" style="fill:var(--muted);fill-opacity:.22;stroke:none"/>'+
      '<polyline fill="none" stroke-width="1.5" style="stroke:var(--muted);stroke-opacity:.5" points="'+up.join(' ')+'"/>'+
@@ -339,8 +269,7 @@ function drawNbChart(){
   g+='<polyline fill="none" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" style="stroke:'+col+'" points="'+S.map((o,i)=>x(i)+','+y(o.est)).join(' ')+'"/>';
   S.forEach((o,i)=>g+='<circle cx="'+x(i)+'" cy="'+y(o.est)+'" r="5.5" stroke-width="2" style="fill:'+col+';stroke:var(--panel)"><title>'+YEARS[i]+': '+o.est.toFixed(1)+'% (95% CI '+o.lo.toFixed(1)+'–'+o.hi.toFixed(1)+', mock)</title></circle>');
 
-  $('nbChartKey').innerHTML=ROWS.map(r=>'<span><i class="k-line" style="--c:var(--'+r.key+'-dot);opacity:'+(r===selected?'1':'.42')+'"></i>'+r.name+'</span>').join('')+
-    '<span><i class="k-dot" style="background:var(--muted);border-radius:2px;width:14px;opacity:.35"></i> Selected answer 95% CI</span>';
+  $('nbChartKey').innerHTML='<span><i class="k-dot" style="background:var(--muted);border-radius:2px;width:14px;opacity:.35"></i> Selected answer 95% CI</span>';
   $('nbChart').innerHTML='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+UHF[sel][1]+': estimates over time for all answers, with selected answer highlighted and confidence intervals">'+g+'</svg>';
 }
 const uhfOf=e=>{const p=e.target.closest('.uhf');return p?+p.dataset.i:-1};
@@ -351,33 +280,55 @@ nbShow(-1);
 $('nbPills').innerHTML=ROWS.map(r=>'<button type="button" class="answer-pill '+r.key+'" data-key="'+r.key+'" aria-pressed="false">'+r.name+'</button>').join('');
 $('nbPills').addEventListener('click',e=>{const b=e.target.closest('.answer-pill');if(b)select(b.dataset.key)});
 
-/* By group (race/ethnicity example) */
+/* Overview waffle with optional group comparison (mock data) */
 const GCATS=['Asian','Black','Latino','White'];
 const GDIMS=['Race/ethnicity','Education','Employment status','Household poverty','Neighborhood poverty','Marital status','US born or not'];
 $('gDim').innerHTML=GDIMS.map((d,i)=>'<option value="'+d+'"'+(i===0?' selected':' disabled')+'>'+d+'</option>').join('');
-$('gPills').innerHTML=ROWS.map(r=>'<button type="button" class="answer-pill '+r.key+'" data-key="'+r.key+'" aria-pressed="false">'+r.name+'</button>').join('');
-$('gPills').addEventListener('click',e=>{const b=e.target.closest('.answer-pill');if(b)select(b.dataset.key)});
-for(let p=0;p<=MAX;p+=10){const s=document.createElement('span');s.textContent=p+'%';s.style.left=p/MAX*100+'%';$('gTicks').appendChild(s)}
-function drawGroup(){
-  const ri=ROWS.indexOf(cur),key=cur.key;
-  $('gPills').querySelectorAll('.answer-pill').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.key===key)));
-  $('nbPills').querySelectorAll('.answer-pill').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.key===key)));
-  $('gRows').innerHTML=GCATS.map((name,c)=>{
-    const q=rng(700+ri*13+c*29),est=Math.max(4,cur.mean+gauss(q)*3.5),sd=cur.hw*1.3/1.96*8;
-    const dots=Array.from({length:200},()=>({v:Math.min(MAX-.3,Math.max(.3,est+gauss(q)*sd)),j:q()*2-1}));
-    return '<div class="row" style="cursor:default"><span class="rname">'+name+'</span><span class="strip">'+
-      dots.map(o=>'<span class="pt" style="left:'+(o.v/MAX*100)+'%;top:calc(50% + '+(o.j*19).toFixed(1)+'px);background:var(--'+key+'-dot)"></span>').join('')+
-      '<span class="mean" style="left:'+(est/MAX*100)+'%"></span></span><span class="val" style="color:var(--'+key+'-fg)">'+est.toFixed(1)+'%</span></div>';
-  }).join('');
+$('gGrp').innerHTML='<option value="" selected>None</option>'+GCATS.map((g,i)=>'<option value="'+i+'">'+g+'</option>').join('');
+// shares across the four answers for each group, normalised to 100%
+const GVAL=GCATS.map((_,c)=>{const q=rng(700+c*29),v=ROWS.map(r=>Math.max(4,r.mean+gauss(q)*3.5)),t=v.reduce((a,b)=>a+b);return v.map(x=>x/t*100)});
+const CITY=ROWS.map(r=>r.mean);
+let pinned=null;
+const grpIdx=()=>$('gGrp').value===''?null:+$('gGrp').value;
+function drawOv(){
+  const c=grpIdx(),g=c==null?null:GVAL[c];
+  $('waffle').innerHTML=cellsHTML(counts(CITY));
+  $('ovGrpRow').hidden=c==null;
+  if(c!=null){$('gLab1').textContent=GCATS[c];$('gW1').innerHTML=cellsHTML(counts(g))}
+  $('wLabels').innerHTML=ROWS.map((r,i)=>'<button type="button" class="wl" data-i="'+i+'"><span class="badge '+r.key+'">'+r.name+'</span><span class="pct" style="color:var(--'+r.key+'-fg)">'+CITY[i].toFixed(1)+'%'+(g?'<small>'+GCATS[c]+' '+g[i].toFixed(1)+'%</small>':'')+'</span></button>').join('');
+  ovShow(pinned);
 }
+function ovShow(i){
+  const c=grpIdx(),box=$('summary');
+  box.classList.toggle('idle',i==null);
+  ['waffle','gW1'].forEach(id=>{$(id).classList.toggle('dim',i!=null);$(id).querySelectorAll('.cell').forEach(x=>x.classList.toggle('on',+x.dataset.i===i))});
+  $('wLabels').querySelectorAll('.wl').forEach(b=>b.classList.toggle('on',+b.dataset.i===i));
+  if(i==null){box.textContent='Hover or click on the display below for a summary.';return}
+  const r=ROWS[i];
+  if(c!=null){
+    box.innerHTML='<span>Among '+GCATS[c]+' New Yorkers, '+fgT(r,GVAL[c][i].toFixed(1)+'%')+' say that their health is '+fgT(r,r.name.toLowerCase())+', compared with '+fgT(r,CITY[i].toFixed(1)+'%')+' citywide.<span class="s-ci">Mock data</span></span>';
+  }else{
+    const e=ci(r,L);
+    box.innerHTML='<span>When surveyed, '+fgT(r,e.est.toFixed(1)+'%')+' of New Yorkers say that their health is '+fgT(r,r.name.toLowerCase())+'.<span class="s-ci">95% confidence interval: '+e.lo.toFixed(1)+'\u2013'+e.hi.toFixed(1)+'% (mock data)</span></span>';
+  }
+}
+const wBox=$('ovWaffle'),wOf=e=>{const t=e.target.closest('#ovWrap [data-i]');return t?+t.dataset.i:null};
+wBox.addEventListener('mouseover',e=>{const i=wOf(e);if(i!=null&&pinned==null)ovShow(i)});
+wBox.addEventListener('mouseleave',()=>{if(pinned==null)ovShow(null)});
+wBox.addEventListener('focusin',e=>{const i=wOf(e);if(i!=null&&pinned==null)ovShow(i)});
+wBox.addEventListener('click',e=>{const i=wOf(e);if(i==null)return;pinned=(pinned===i)?null:i;ovShow(pinned)});
+$('gGrp').addEventListener('change',()=>{pinned=null;drawOv()});
+drawOv();
+
 function select(key){
   cur=ROWS.find(r=>r.key===key);
   ['timeCard','nbTrend'].forEach(id=>$(id).style.setProperty('--c','var(--'+key+'-dot)'));
-  drawTime();paintMap();drawNbChart();drawGroup();
+  $('nbPills').querySelectorAll('.answer-pill').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.key===key)));
+  drawTime();paintMap();drawNbChart();
 }
 
 /* Tabs */
-const TABS=[['time','Over time'],['group','By group'],['nb','By Neighborhood'],['compare','Compare indicators'],['test','Test differences']];
+const TABS=[['time','Over time'],['nb','By Neighborhood'],['compare','Compare indicators'],['test','Test differences']];
 const tabBar=document.querySelector('.tabs');
 TABS.forEach(([id,label],i)=>{const t=document.createElement('button');t.className='tab';t.id='tab-'+id;t.setAttribute('role','tab');t.setAttribute('aria-controls','panel-'+id);t.textContent=label;t.dataset.id=id;tabBar.appendChild(t)});
 const tabs=[...tabBar.children];
@@ -388,30 +339,121 @@ tabs.forEach((t,i)=>{t.addEventListener('click',()=>showTab(t));
   t.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){const n=tabs[(i+(e.key==='ArrowRight'?1:-1)+tabs.length)%tabs.length];showTab(n);n.focus()}})});
 showTab(tabs[0]);
 
-/* Topics & questions (condensed list) */
-const TOPICS={GEN:'General health & chronic conditions',INS:'Health insurance & coverage',ACC:'Access to care',MH:'Mental health',TOB:'Tobacco & vaping',NUT:'Nutrition & food'};
-const ITEMS=`Self-reported health|GEN
-Asthma (ever)|GEN
-High blood pressure (ever)|GEN
-Diabetes (ever)|GEN
-Health insurance coverage|INS ACC
-Personal doctor|ACC
-Did not get needed medical care|ACC
-Depression (current)|MH
-Serious psychological distress|MH
-Smoking status|TOB
-Fruit/vegetable consumption|NUT
-Food insecurity|NUT`.split('\n').map(l=>{const[n,t]=l.split('|');return{name:n,topics:t.split(' ')}});
-const WORDING={'Self-reported health':'Would you say that your health is excellent, very good, good, or fair or poor?'};
+/* Topics & questions (from the topic assignment) */
+const TOPIC_MAP = {
+  "Self-reported health status": "Overall health & life expectancy",
+  "Overweight and obesity": "Weight & obesity",
+  "Difficulty performing daily activities": "Disability",
+  "Confusion or memory loss": "Disability",
+  "Device use (electronic medical)": "Disability",
+  "Device use (assistive)": "Disability",
+  "Asthma (ever)": "Asthma & lung disease",
+  "Asthma (current)": "Asthma & lung disease",
+  "Asthma - age first told": "Asthma & lung disease",
+  "COPD ever": "Asthma & lung disease",
+  "High blood pressure (ever)": "Heart disease & stroke",
+  "Blood pressure medication (ever)": "Heart disease & stroke",
+  "Blood pressure medication (current)": "Heart disease & stroke",
+  "Diabetes (ever)": "Diabetes",
+  "Diabetes Medication - insulin or pills": "Diabetes",
+  "Diabetes medication": "Diabetes",
+  "Health insurance coverage": "Access to care",
+  "Health insurance type": "Access to care",
+  "Doctor not accept insurance": "Access to care",
+  "Saw any medical provider in past year": "Access to care",
+  "Personal doctor": "Access to care",
+  "Saw personal doctor in past year": "Access to care",
+  "Usual place for care": "Access to care",
+  "Appointment wait time": "Access to care",
+  "Did not get needed medical care": "Access to care",
+  "Did not get medical care due to costs": "Access to care",
+  "Did not fill prescription due to cost": "Access to care",
+  "Put off or skipped prescription due to cost": "Access to care",
+  "Dental insurance": "Dental health",
+  "Dental cleaning": "Dental health",
+  "Breast cancer screening (mammography)": "Cancer",
+  "Cervical cancer screening (Pap test)": "Cancer",
+  "Colon cancer screening (colonoscopy)": "Cancer",
+  "HIV test (ever and in past year)": "HIV, hepatitis & STIs",
+  "Influenza (flu) vaccination": "COVID-19, flu, and respiratory viruses",
+  "Influenza (flu) vaccination - where received": "COVID-19, flu, and respiratory viruses",
+  "Pneumonia vaccination": "Vaccines & vaccine-preventable diseases",
+  "Hepatitis B vaccination": "Vaccines & vaccine-preventable diseases",
+  "Hepatitis A vaccine ever": "Vaccines & vaccine-preventable diseases",
+  "Depression (current)": "Mental health",
+  "Did not get needed mental health care (among those with depression)": "Mental health",
+  "Serious psychological distress": "Mental health",
+  "Mental health counseling or treatment (among SPD)": "Mental health",
+  "Did not get needed mental health care (among SPD)": "Mental health",
+  "Mental health counseling or treatment (among those with depression)": "Mental health",
+  "Considered suicide": "Suicide & self-harm",
+  "Smoking status": "Tobacco & vaping",
+  "Smoking frequency": "Tobacco & vaping",
+  "Age began smoking": "Tobacco & vaping",
+  "Menthol cigarettes": "Tobacco & vaping",
+  "Place of cigarette purchase": "Tobacco & vaping",
+  "Nicotine replacement therapy use": "Tobacco & vaping",
+  "Smoke little cigars": "Tobacco & vaping",
+  "Smoke an electronic cigarette, past 12 months": "Tobacco & vaping",
+  "Second-hand smoke from outside": "Tobacco & vaping",
+  "Lives in non-smoking building": "Tobacco & vaping",
+  "Drinks alcohol": "Alcohol",
+  "Heavy drinking": "Alcohol",
+  "Binge drinking": "Alcohol",
+  "Fruit/vegetable consumption": "Food & nutrition",
+  "Water consumption": "Food & nutrition",
+  "Sugary drink consumption (average)": "Food & nutrition",
+  "Food insecurity": "Food & nutrition",
+  "Exercise in last 30 days": "Physical activity",
+  "Rode bicycle in past year": "Physical activity",
+  "Sexual identity": "Demographics",
+  "Number of sex partners": "Sexual & reproductive health",
+  "Condom use at last sex": "Sexual & reproductive health",
+  "Condom use (anal sex)": "Sexual & reproductive health",
+  "Men who had sex with men": "Sexual & reproductive health",
+  "Women who had sex with women": "Sexual & reproductive health",
+  "Contraceptive use (among females)": "Sexual & reproductive health",
+  "Contraceptive type (among females)": "Sexual & reproductive health",
+  "Fear of intimate partner (ever)": "Domestic & sexual violence",
+  "Physically hurt by intimate partner (ever)": "Domestic & sexual violence",
+  "Provider asked about relationship conflict": "Domestic & sexual violence",
+  "Insulted or controlled by intimate partner (ever)": "Domestic & sexual violence",
+  "Unwanted sexual touch (ever)": "Domestic & sexual violence",
+  "Forced sex ever (2019)": "Domestic & sexual violence",
+  "Criminal justice system involvement - personal": "Incarceration & justice involvement",
+  "Criminal justice system involvement - family member": "Incarceration & justice involvement",
+  "Neighborhood safety": "Violence & community safety",
+  "Drove motor vehicle in NYC past 30 days": "Injuries & accidents",
+  "Drove 10 MPH or more over posted speed limit": "Injuries & accidents",
+  "Read or sent message while driving": "Injuries & accidents",
+  "Delayed or unable to pay mortgage or rent": "Housing affordability & stability",
+  "Public housing, rental assistance or rent control": "Housing affordability & stability",
+  "Public housing or rental assistance": "Housing affordability & stability",
+  "Mold (past 12 months)": "Housing conditions",
+  "Rats on street": "Rats, pests & pesticides",
+  "Personal use of pesticides inside home": "Rats, pests & pesticides",
+  "Type of pesticide used inside home": "Rats, pests & pesticides",
+  "Helpful neighbors": "Community connection",
+  "Community - discuss issues": "Community connection",
+  "Community - contribute to projects": "Community connection",
+  "Community - clean up": "Community connection",
+  "Community - trust with keys": "Community connection",
+  "Community - proud of neighborhood": "Community connection",
+  "Provide unpaid care to adult": "Community connection"
+};
+const ITEMS=Object.entries(TOPIC_MAP).map(([name,topic])=>({name,topic}));
+const TOPIC_LIST=[...new Set(ITEMS.map(i=>i.topic))];
+const WORDING={'Self-reported health status':'Would you say that your health is excellent, very good, good, or fair or poor?'};
 const topicSel=$('topic'),qSel=$('question');
-topicSel.innerHTML='<option value="ALL">All topics ('+ITEMS.length+')</option>'+Object.entries(TOPICS).map(([k,v])=>'<option value="'+k+'">'+v+' ('+ITEMS.filter(i=>i.topics.includes(k)).length+')</option>').join('');
+const esc=t=>t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
+topicSel.innerHTML='<option value="ALL">All topics ('+ITEMS.length+')</option>'+TOPIC_LIST.map(t=>'<option value="'+esc(t)+'">'+esc(t)+' ('+ITEMS.filter(i=>i.topic===t).length+')</option>').join('');
 function fillQ(keep){
-  const t=topicSel.value,list=ITEMS.filter(i=>t==='ALL'||i.topics.includes(t));
-  qSel.innerHTML=list.map(i=>'<option>'+i.name+'</option>').join('');
+  const t=topicSel.value,list=ITEMS.filter(i=>t==='ALL'||i.topic===t);
+  qSel.innerHTML=list.map(i=>'<option value="'+esc(i.name)+'">'+esc(i.name)+'</option>').join('');
   qSel.value=list.some(i=>i.name===keep)?keep:list[0].name;showQ();
 }
 function showQ(){const n=qSel.value;$('title').textContent=n;$('qtext').textContent=WORDING[n]||'(Question wording to be added)';document.title=n}
 topicSel.addEventListener('change',()=>fillQ(qSel.value));qSel.addEventListener('change',showQ);
-fillQ('Self-reported health');
+fillQ('Self-reported health status');
 select('excellent');
 </script></body></html>
