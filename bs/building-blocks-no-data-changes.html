@@ -64,7 +64,9 @@ h1{margin:0 0 6px;font-size:clamp(26px,3.5vw,34px);line-height:1.2}
 .test-card .card-toolbar{padding:12px 12px 8px}
 .test-card .test-controls{min-width:0;margin:0;flex:1 1 220px}
 .test-card .test-controls .group-bar{min-width:0;flex:1 1 180px}
-.test-card .group-bar select{max-width:100%}
+.test-card .group-bar .dim-control{flex:1 1 100%;flex-direction:column;align-items:stretch;gap:6px}
+.test-card .group-bar .dim-control label{white-space:normal}
+.test-card .group-bar select{width:100%;max-width:100%}
 .test-card .data-card-footer{margin:0}
 .test-card .test-table-wrap{margin:0 16px}
 .test-card .test-summary{margin:12px 16px}
@@ -128,14 +130,26 @@ h1{margin:0 0 6px;font-size:clamp(26px,3.5vw,34px);line-height:1.2}
 .placeholder{min-height:240px;display:flex;align-items:center;justify-content:center;text-align:center;padding:16px;border:2px dashed var(--line);border-radius:8px;color:var(--muted)}
 .compare-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:0 0 16px;max-width:760px}
 .compare-image-placeholder{display:none}
-.compare-field label{display:block;margin:0 0 6px;font-size:13px;font-weight:600;color:var(--muted)}
-.compare-field select{width:100%;min-height:42px;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:6px}
+.compare-prefix{font-size:14px;font-weight:600;color:var(--muted);white-space:nowrap}
+.compare-toggle{min-height:42px;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink);font:600 14px var(--font);white-space:nowrap;cursor:pointer}
+.compare-toggle[aria-pressed="true"]{background:var(--sel);border-color:var(--focus)}
+.compare-toggle:focus-visible,.compare-scatter .compare-dot:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.compare-split-label{font-size:14px;font-weight:600;color:var(--muted);white-space:nowrap}
+.compare-split-label.inactive{opacity:.55}
+.compare-card .compare-controls{display:flex;align-items:center;flex-wrap:nowrap;gap:6px;min-width:0;flex:1 1 220px;margin:0;max-width:none}
+.compare-card #compareIndicator{width:200px;min-width:0}
+.compare-card #compareWith{width:130px;min-width:0}
+.compare-scatter{display:block;width:100%;height:auto;overflow:visible}
+.compare-scatter .compare-grid{stroke:var(--line);stroke-dasharray:3 4}
+.compare-scatter .compare-axis-label{fill:var(--muted);font:13px var(--font)}
+.compare-scatter .compare-dot{cursor:pointer;transition:opacity .15s,r .15s}
+.compare-scatter.has-active .compare-dot{opacity:.18}
+.compare-scatter.has-active .compare-dot.highlighted{opacity:1;stroke:var(--panel);stroke-width:2}
+.compare-scatter .compare-tooltip{pointer-events:none}
+.compare-scatter .compare-tooltip rect{fill:var(--panel);stroke:var(--line)}
+.compare-scatter .compare-tooltip text{fill:var(--ink);font:600 13px var(--font)}
 .compare-card{min-width:0}
 .test-card{min-width:0}
-.compare-card .compare-controls{min-width:0;flex:1 1 220px;margin:0;max-width:none}
-.compare-card .compare-controls select{min-width:0}
-.compare-field{min-width:0}
-.compare-field select{max-width:100%}
 .compare-card #compareChart{min-width:0}
 .compare-chart{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:16px}
 .compare-chart svg{display:block;width:100%;height:auto}
@@ -185,7 +199,7 @@ h1{margin:0 0 6px;font-size:clamp(26px,3.5vw,34px);line-height:1.2}
 .uhf{stroke:#fff;stroke-width:.6;cursor:pointer;stroke-linejoin:round}
 .uhf:hover{stroke:var(--ink);stroke-width:1.5}.uhf.sel{stroke:var(--ink);stroke-width:2.2}
 #map{display:block;width:100%;height:auto}
-@media (max-width:720px){.nb{grid-template-columns:1fr}.nb>.nb-trend{padding:16px 0 0;border-left:0;border-top:1px solid var(--line)}.test-card .test-controls .group-bar{flex:1 1 100%}.test-card .dim-control{min-width:0;flex:1 1 100%;flex-wrap:wrap}.test-card .dim-control select{width:100%;min-width:0}.app{grid-template-columns:1fr}aside{border-right:0;border-bottom:1px solid var(--line);position:static;height:auto}.related-grid{grid-template-columns:1fr}.grow{grid-template-columns:1fr;row-gap:4px}.glab-gap{display:none}}
+@media (max-width:720px){.nb{grid-template-columns:1fr}.nb>.nb-trend{padding:16px 0 0;border-left:0;border-top:1px solid var(--line)}.test-card .test-controls .group-bar{flex:1 1 100%}.test-card .dim-control{min-width:0;flex:1 1 100%;flex-wrap:wrap}.test-card .dim-control select{width:100%;min-width:0}.compare-card .compare-controls{flex-wrap:wrap}.app{grid-template-columns:1fr}aside{border-right:0;border-bottom:1px solid var(--line);position:static;height:auto}.related-grid{grid-template-columns:1fr}.grow{grid-template-columns:1fr;row-gap:4px}.glab-gap{display:none}}
 </style></head>
 <body><div class="app">
 <aside aria-label="Filters">
@@ -231,19 +245,21 @@ h1{margin:0 0 6px;font-size:clamp(26px,3.5vw,34px);line-height:1.2}
     <div class="nbbar"><span class="answer-control"><span class="control-label">Answer</span><div class="answer-pills" id="timePills" role="group" aria-label="Select answer"></div></span></div>
     <div class="chart-card" id="timeCard">
       <p class="chart-head" id="chartHead"></p>
-      <div class="chart-key" aria-hidden="true"><span><i class="k-dot"></i> Distribution across neighborhood estimates (mock)</span></div>
+      <div class="chart-key" aria-hidden="true"><span><i class="k-dot"></i>Neighborhood distribution (mock)</span></div>
       <div class="card-svg" id="timeChart"></div>
     </div>
     <p class="note">Trend chart note placeholder | all data are mock data.</p>
   </section>
 
   <section class="panel" id="panel-compare" role="tabpanel" aria-labelledby="tab-compare" hidden>
-    <div class="nbbar"><span class="answer-control"><span class="control-label">Answer</span><div class="answer-pills" id="comparePills" role="group" aria-label="Select answer"></div></span></div>
     <div class="chart-card compare-card" id="compareCard">
       <div class="card-toolbar">
         <div class="compare-controls" aria-label="Comparison options">
-          <div class="compare-field"><label for="compareIndicator">Indicator</label><select id="compareIndicator"></select></div>
-          <div class="compare-field"><label for="compareWith">Compare with</label><select id="compareWith"><option value="" selected>Select a comparison</option></select></div>
+          <span class="compare-prefix">Self-reported health by</span>
+          <select id="compareIndicator" aria-label="Indicator"></select>
+          <button type="button" class="compare-toggle" id="compareNeighborhood" aria-pressed="false">By neighborhood</button>
+          <label class="compare-split-label inactive" id="compareSplitLabel" for="compareWith">Split by</label>
+          <select id="compareWith" disabled></select>
         </div>
       </div>
       <div id="compareChart" aria-live="polite"></div>
@@ -308,7 +324,7 @@ h1{margin:0 0 6px;font-size:clamp(26px,3.5vw,34px);line-height:1.2}
       <li>Overview (top card): question/answer summary as a waffle chart, with demographics option built in for immediate comparison; only group-to-whole comparison.</li>
       <li>Over time: adds UHF42s to show variability behind selected estimate.</li>
       <li>By neighborhood: more or less as it is now, but with CIs</li>
-      <li>Compare indicators: very rough now; this assumes a scatterplot by neighborhood, with a small multiple by another subgroup - possibly unfeasible; an alt here would be a slopegraph of existing summary-only data, with UHF42s for variability.</li>
+      <li>Compare indicators: compare self-reported health response categories by weight category, with an optional neighborhood scatterplot and subgroup split.</li>
       <li>Test differences: doesn't currently show "test against another indicator" option, but this format can be used - main purpose is explanation around p-values.</li>
     </ul>
   </p></section>
@@ -473,7 +489,6 @@ function select(key){
   cur=ROWS.find(r=>r.key===key);
   ['timeCard','nbTrend'].forEach(id=>$(id).style.setProperty('--c','var(--'+key+'-dot)'));
   $('nbPills').querySelectorAll('.answer-pill').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.key===key)));
-  $('comparePills').querySelectorAll('.answer-pill').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.key===key)));
   drawTime();paintMap();drawNbChart();drawOv();
   drawCompareChart();
   if($('testSummary')){renderTestTable();testSummaryDefault()}
@@ -516,9 +531,9 @@ function showTestComparison(row,answerIndex){
   if(hovered===selectedTestBorough){testSummaryDefault();return}
   const answer=ROWS[answerIndex],value=TEST_VALUES[hovered][answerIndex],comparisonValue=TEST_VALUES[selectedTestBorough][answerIndex];
   const pValue=testPValue(selectedTestBorough,hovered,answerIndex),p=pValue.toFixed(3);
-  const comparison=pValue>=.05?'similar to':value>comparisonValue?'higher than':'lower than';
+  const significant=pValue<.05,comparison=!significant||value===comparisonValue?'similar to':value>comparisonValue?'higher than':'lower than';
   $('testSummary').classList.add('has-comparison');
-  $('testSummary').innerHTML='<span class="summary-pill">'+hovered+'</span> has a prevalence of <span class="summary-pill answer" style="--pill-bg:var(--'+answer.key+'-bg);--pill-fg:var(--'+answer.key+'-fg)">'+value.toFixed(1)+'%</span> for <span class="summary-pill answer" style="--pill-bg:var(--'+answer.key+'-bg);--pill-fg:var(--'+answer.key+'-fg)">'+answer.name+'</span>. A p-value of <span class="summary-pill answer" style="--pill-bg:var(--'+answer.key+'-bg);--pill-fg:var(--'+answer.key+'-fg)">'+p+'</span> tells us that this is <strong>'+comparison+'</strong> <span class="summary-pill">'+selectedTestBorough+'</span>.';
+  $('testSummary').innerHTML=hovered+' has a prevalence of <span class="summary-pill answer" style="--pill-bg:var(--'+answer.key+'-bg);--pill-fg:var(--'+answer.key+'-fg)">'+value.toFixed(1)+'%</span> for <span class="summary-pill answer" style="--pill-bg:var(--'+answer.key+'-bg);--pill-fg:var(--'+answer.key+'-fg)">'+answer.name+'</span>, compared to <span class="summary-pill answer" style="--pill-bg:var(--'+answer.key+'-bg);--pill-fg:var(--'+answer.key+'-fg)">'+comparisonValue.toFixed(1)+'%</span> for '+selectedTestBorough+'. A p-value of '+p+' means that this difference is '+(significant?'':'not ')+'statistically significant: '+hovered+' is <strong>'+comparison+'</strong> '+selectedTestBorough+'.';
 }
 function selectTestBorough(borough){
   selectedTestBorough=borough;
@@ -673,8 +688,9 @@ const TOPIC_LIST=[...new Set(ITEMS.map(i=>i.topic))];
 const WORDING={'Self-reported health status':'Would you say that your health is excellent, very good, good, or fair or poor?'};
 const esc=t=>t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
 const compareIndicator=$('compareIndicator'),compareWith=$('compareWith');
-compareIndicator.innerHTML=ITEMS.map((item,i)=>'<option value="'+i+'"'+(i===0?' selected':'')+'>'+esc(item.name)+'</option>').join('');
-compareWith.innerHTML='<option value="" selected>Select a comparison</option>'+GDIMS.map((dimension,i)=>'<option value="'+i+'">'+esc(dimension)+'</option>').join('');
+const weightIndicatorIndex=ITEMS.findIndex(item=>item.name==='Overweight and obesity');
+compareIndicator.innerHTML=ITEMS.map((item,i)=>'<option value="'+i+'"'+(i===weightIndicatorIndex?' selected':' disabled')+'>'+esc(item.name)+'</option>').join('');
+compareWith.innerHTML='<option value="" selected>None</option>'+GDIMS.map((dimension,i)=>'<option value="'+i+'">'+esc(dimension)+'</option>').join('');
 const HELP_CONTENT={
   overview:[
     'The waffle display shows how responses are distributed citywide. Each square represents about 1% of responses; percentages are rounded to whole squares.',
@@ -689,8 +705,8 @@ const HELP_CONTENT={
     'These values are mock data and illustrate variation, not actual survey results.'
   ],
   compare:[
-    'This mock scatterplot illustrates how an indicator might vary across neighborhoods. Choosing a comparison dimension displays small multiples.',
-    'The plotted points are generated example values and do not represent measured relationships.'
+    'The default chart shows self-reported health responses by weight category using the example percentages shown.',
+    'Turn on “by neighborhood” to view the mock neighborhood scatterplot; “Split by” displays small multiples.'
   ],
   test:[
     'The table compares mock borough estimates for each response. Hover over a cell to compare its borough with the selected reference borough.',
@@ -860,7 +876,7 @@ function chartImage(card){
   if(card.dataset.cardKind==='test')return testImage(card);
   if(card.dataset.cardKind==='neighborhood')return compositeChartImage([$('map'),$('nbChart').querySelector('svg')],1,24);
   if(card.dataset.cardKind==='compare'){
-    const sources=[...$('compareChart').querySelectorAll('.compare-chart svg')];
+    const sources=[...$('compareChart').querySelectorAll('svg')];
     return compositeChartImage(sources,sources.length===1?1:3,12);
   }
   const source=card.querySelector('svg');
@@ -912,9 +928,68 @@ function comparePlot(points,seed,small=false){
   const line='<line x1="'+x(x1)+'" y1="'+y(y1)+'" x2="'+x(x2)+'" y2="'+y(y2)+'" stroke-width="'+(small?2:3)+'" stroke-linecap="round" style="stroke:var(--'+cur.key+'-dot)"/>';
   return'<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Mock scatterplot for '+cur.name+'"><rect x="'+m.l+'" y="'+m.t+'" width="'+iw+'" height="'+ih+'" fill="none" stroke="var(--line)"/>'+dots+line+'</svg>';
 }
+const HEALTH_CATEGORIES=['Fair/poor','Good','Very Good','Excellent'];
+const HEALTH_SERIES=[
+  {label:'Under/normal weight',values:[34.3,34.3,45.0,50.7],color:'#4e79a7'},
+  {label:'Overweight',values:[28.5,37.1,33.5,34.6],color:'#e15759'},
+  {label:'Obese',values:[37.1,28.6,21.5,14.8],color:'#59a14f'}
+];
+function healthComparePlot(){
+  const W=800,H=420,m={l:58,r:22,t:26,b:66},iw=W-m.l-m.r,ih=H-m.t-m.b,min=10,max=60;
+  const x=i=>m.l+iw*(i+.5)/HEALTH_CATEGORIES.length,y=v=>m.t+ih-(v-min)/(max-min)*ih;
+  let svg='<svg class="compare-scatter" viewBox="0 0 '+W+' '+H+'" role="group" aria-label="Self-reported health by weight category">';
+  for(let value=10;value<=60;value+=10){
+    const yy=y(value);
+    svg+='<line class="compare-grid" x1="'+m.l+'" x2="'+(W-m.r)+'" y1="'+yy+'" y2="'+yy+'"/>';
+    svg+='<text class="compare-axis-label" x="'+(m.l-10)+'" y="'+(yy+4)+'" text-anchor="end">'+value+'%</text>';
+  }
+  HEALTH_CATEGORIES.forEach((category,i)=>{
+    svg+='<text class="compare-axis-label" x="'+x(i)+'" y="'+(H-28)+'" text-anchor="middle">'+category+'</text>';
+  });
+  svg+='<text class="compare-axis-label" transform="translate(16 '+(m.t+ih/2)+') rotate(-90)" text-anchor="middle">Percent</text>';
+  HEALTH_SERIES.forEach((series,seriesIndex)=>{
+    series.values.forEach((value,categoryIndex)=>{
+      const px=x(categoryIndex)+(seriesIndex-1)*15,py=y(value);
+      svg+='<circle class="compare-dot" cx="'+px+'" cy="'+py+'" r="7" fill="'+series.color+'" data-series="'+seriesIndex+'" data-category="'+HEALTH_CATEGORIES[categoryIndex]+'" data-label="'+series.label+'" data-value="'+value.toFixed(1)+'" tabindex="0" role="button" aria-label="'+HEALTH_CATEGORIES[categoryIndex]+', '+series.label+': '+value.toFixed(1)+' percent"/>';
+    });
+  });
+  svg+='<g class="compare-tooltip" display="none"><rect rx="4" height="28"/><text x="8" y="19"></text></g></svg>';
+  return svg;
+}
+function setupHealthCompareHover(svg){
+  const tooltip=svg.querySelector('.compare-tooltip'),tooltipText=tooltip.querySelector('text'),tooltipRect=tooltip.querySelector('rect');
+  const clear=()=>{svg.classList.remove('has-active');svg.querySelectorAll('.compare-dot').forEach(dot=>dot.classList.remove('highlighted'));tooltip.setAttribute('display','none')};
+  const show=dot=>{
+    if(!dot)return clear();
+    svg.classList.add('has-active');
+    svg.querySelectorAll('.compare-dot').forEach(point=>point.classList.toggle('highlighted',point.dataset.series===dot.dataset.series));
+    const label=dot.dataset.category+' · '+dot.dataset.label+' · '+dot.dataset.value+'%';
+    tooltipText.textContent=label;
+    const width=Math.min(260,label.length*7+18),view=svg.viewBox.baseVal;
+    tooltipRect.setAttribute('width',width);
+    tooltip.setAttribute('transform','translate('+Math.min(view.width-width-4,+dot.getAttribute('cx')+12)+' '+Math.max(4,+dot.getAttribute('cy')-34)+')');
+    tooltip.setAttribute('display','');
+  };
+  svg.addEventListener('pointerover',event=>show(event.target.closest('.compare-dot')));
+  svg.addEventListener('pointerout',event=>{if(event.target.closest('.compare-dot')&&!event.relatedTarget?.closest?.('.compare-dot'))clear()});
+  svg.addEventListener('focusin',event=>show(event.target.closest('.compare-dot')));
+  svg.addEventListener('focusout',event=>{if(event.target.closest('.compare-dot')&&!event.relatedTarget?.closest?.('.compare-dot'))clear()});
+}
 function drawCompareChart(){
+  const neighborhoodMode=$('compareNeighborhood').getAttribute('aria-pressed')==='true';
+  compareWith.disabled=!neighborhoodMode;
+  $('compareSplitLabel').classList.toggle('inactive',!neighborhoodMode);
   if(compareIndicator.value===''){$('compareChart').innerHTML='';return}
   const indicator=+compareIndicator.value,dimension=compareWith.value===''?null:+compareWith.value;
+  if(!neighborhoodMode){
+    if(indicator!==weightIndicatorIndex){
+      $('compareChart').innerHTML='<p class="note">Example values are not available for '+esc(ITEMS[indicator].name)+'.</p>';
+      return;
+    }
+    $('compareChart').innerHTML='<div class="compare-chart">'+healthComparePlot()+'</div>';
+    setupHealthCompareHover($('compareChart').querySelector('.compare-scatter'));
+    return;
+  }
   if(dimension===null){
     const seed=indicator+ROWS.indexOf(cur)*17;
     $('compareChart').innerHTML='<div class="compare-chart" data-compare-seed="'+seed+'">'+comparePlot(comparePoints(seed),seed)+'</div>';
@@ -926,10 +1001,13 @@ function drawCompareChart(){
   }).join('');
   $('compareChart').innerHTML='<div class="compare-small-multiples">'+plots+'</div>';
 }
-$('comparePills').innerHTML=ROWS.map(r=>'<button type="button" class="answer-pill '+r.key+'" data-key="'+r.key+'" aria-pressed="false">'+r.name+'</button>').join('');
-$('comparePills').addEventListener('click',e=>{const b=e.target.closest('.answer-pill');if(b)select(b.dataset.key)});
 compareIndicator.addEventListener('change',drawCompareChart);
 compareWith.addEventListener('change',drawCompareChart);
+$('compareNeighborhood').addEventListener('click',event=>{
+  const button=event.currentTarget,enabled=button.getAttribute('aria-pressed')!=='true';
+  button.setAttribute('aria-pressed',String(enabled));
+  drawCompareChart();
+});
 const topicSel=$('topic'),qSel=$('question');
 topicSel.innerHTML='<option value="ALL">All topics ('+ITEMS.length+')</option>'+TOPIC_LIST.map(t=>'<option value="'+esc(t)+'">'+esc(t)+' ('+ITEMS.filter(i=>i.topic===t).length+')</option>').join('');
 function fillQ(keep){
