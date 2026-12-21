@@ -20,21 +20,39 @@ h1{margin:0 0 6px;font-size:clamp(1.6rem,3vw,2.1rem);line-height:1.2}
 .subtitle{margin:0 0 24px;color:var(--muted)}
 .section-title{margin:0 0 12px;font-size:1.15rem}
 .card{padding:20px;background:var(--panel);border:1px solid var(--line);border-radius:8px}
-.card-toolbar{display:flex;justify-content:flex-end;align-items:center;margin:-8px -8px 8px}
+.card-toolbar{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin:-8px -8px 12px}
+.card-control-group{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap}
 .help-button{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border:1px solid var(--line);border-radius:50%;background:var(--panel);color:var(--muted);font:700 14px system-ui,sans-serif;cursor:pointer}
+.control-field{display:flex;flex-direction:column;gap:6px;margin:0}
+.control-label{display:block;color:var(--muted);font-size:.875rem;font-weight:600;line-height:1.5}
+.year-control{display:inline-flex;align-items:center}
+.year-control button{height:34px;border:1px solid var(--line);background:var(--panel);color:inherit;font:inherit}
+.year-control button:disabled{opacity:.5;cursor:default}
+.year-arrow{width:34px;font-size:1.2rem!important;line-height:1}
+.year-arrow:first-child{border-radius:6px 0 0 6px}
+.year-arrow:last-child{border-radius:0 6px 6px 0}
+.year-display{min-width:66px;margin:0 -1px;font-weight:600}
 .help-button:hover,.download-button:hover{background:#edf3f7;color:#20252b}
-.help-button:focus-visible,.download-button:focus-visible,.dialog-close:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.help-button:focus-visible,.download-button:focus-visible,.download-option:focus-visible,.dialog-close:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .data-card-footer{display:flex;justify-content:flex-end;margin-top:16px;padding-top:12px;border-top:1px solid var(--line)}
-.download-button{padding:6px 12px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:inherit;font:inherit;font-size:.875rem;cursor:pointer}
-.download-button:disabled{opacity:.55;cursor:not-allowed}
-.rate-toggle{display:inline-flex;margin-bottom:12px;padding:3px;border:1px solid var(--line);border-radius:7px;background:#f1f3f5}
+.download-menu{position:relative}
+.download-button{display:inline-flex;align-items:center;gap:8px;list-style:none;padding:6px 12px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:inherit;font:inherit;font-size:.875rem;cursor:pointer}
+.download-button::-webkit-details-marker{display:none}
+.download-button::after{content:"▾";font-size:.75rem}
+.download-menu[open] .download-button::after{content:"▴"}
+.download-options{position:absolute;right:0;bottom:calc(100% + 6px);z-index:10;min-width:180px;padding:4px;border:1px solid var(--line);border-radius:6px;background:var(--panel);box-shadow:0 4px 12px #0002}
+.download-option{display:block;width:100%;padding:8px 10px;border:0;border-radius:4px;background:transparent;color:inherit;text-align:left;font:inherit;cursor:pointer}
+.download-option:hover{background:#edf3f7}
+.rate-toggle{display:inline-flex;flex:0 0 auto;margin:0;padding:3px;border:1px solid var(--line);border-radius:7px;background:#f1f3f5}
 .rate-toggle button{padding:6px 12px;border:0;border-radius:5px;background:transparent;color:var(--muted);font:inherit;font-size:.875rem;font-weight:600}
 .rate-toggle button[aria-pressed="true"]{background:var(--panel);color:#20252b;box-shadow:0 1px 3px #0002}
 .rate-toggle button:disabled{opacity:1;cursor:default}
 .overview-plot svg{display:block;width:100%;height:auto}
 .note{margin:8px 0 0;color:var(--muted);font-size:.875rem}
 .breakdown-controls{display:flex;flex-wrap:wrap;gap:12px;margin:18px 0 12px}
-.breakdown-controls .field{flex:1 1 220px;margin:0}
+.breakdown-controls .field{flex:0 1 260px;max-width:100%;margin:0}
+.card-toolbar .breakdown-controls{flex-wrap:nowrap;gap:8px;margin:0}
+.card-toolbar .breakdown-controls .field{flex:0 1 200px}
 .cause-rank{margin-top:16px;padding:14px 16px;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
 .cause-rank p{margin:0}
 .cause-rank a{color:var(--accent)}
@@ -51,7 +69,7 @@ h1{margin:0 0 6px;font-size:clamp(1.6rem,3vw,2.1rem);line-height:1.2}
 .dialog-body{padding:20px}
 .dialog-close{padding:4px 10px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:inherit;font:inherit;cursor:pointer}
 .neighborhood-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
-.neighborhood-card h3{margin:0 0 12px;font-size:1rem}
+.neighborhood-card h3,.neighborhood-chart h4{margin:0 0 12px;font-size:1rem}
 .bar-list{display:flex;flex-direction:column;gap:0;height:470px;overflow:hidden}
 .bar-row{display:grid;flex:1 1 0;min-height:0;grid-template-columns:minmax(0,1fr) 44px;align-items:center;gap:8px;width:100%;padding:0 6px;border:0;border-radius:4px;background:transparent;color:inherit;text-align:left;font:inherit;cursor:pointer}
 .bar-row:hover,.bar-row.is-active{background:#edf3f7}
@@ -105,30 +123,46 @@ h1{margin:0 0 6px;font-size:clamp(1.6rem,3vw,2.1rem);line-height:1.2}
       <h2 class="section-title" id="overview-title">Overview</h2>
       <div class="card display-card">
         <div class="card-toolbar">
+          <div class="card-control-group">
+            <div class="field control-field">
+              <span class="control-label">Year</span>
+              <div class="year-control" role="group" aria-label="Selected year">
+                <button class="year-arrow" type="button" aria-label="Previous year" disabled>‹</button>
+                <button class="year-display" type="button" aria-label="Year 202X" disabled>202X</button>
+                <button class="year-arrow" type="button" aria-label="Next year" disabled>›</button>
+              </div>
+            </div>
+            <div class="field control-field">
+              <span class="control-label">Metric</span>
+              <div class="rate-toggle" role="group" aria-label="Overview rate display">
+                <button type="button" aria-pressed="true" disabled>Rate</button>
+                <button type="button" aria-pressed="false" disabled>Age-adjusted</button>
+              </div>
+            </div>
+            <div class="breakdown-controls">
+              <div class="field">
+                <label for="overview-show-by">Show by</label>
+                <select id="overview-show-by">
+                  <option value="">None</option>
+                  <option value="Borough" selected>Borough</option>
+                  <option value="Sex" disabled>Sex</option>
+                  <option value="Race/ethnicity" disabled>Race/ethnicity</option>
+                  <option value="Age group" disabled>Age group</option>
+                </select>
+              </div>
+              <div class="field" id="overview-borough-field">
+                <label for="overview-borough">Borough</label>
+                <select id="overview-borough">
+                  <option>Bronx</option>
+                  <option>Brooklyn</option>
+                  <option>Manhattan</option>
+                  <option>Queens</option>
+                  <option>Staten Island</option>
+                </select>
+              </div>
+            </div>
+          </div>
           <button class="help-button" type="button" data-card-help="overview" aria-label="Help with overview" aria-haspopup="dialog" aria-controls="display-help-dialog" title="How to read the overview">?</button>
-        </div>
-        <div class="rate-toggle" role="group" aria-label="Rate display">
-          <button type="button" aria-pressed="true" disabled>Rate</button>
-          <button type="button" aria-pressed="false" disabled>Age-adjusted</button>
-        </div>
-        <div class="breakdown-controls">
-          <div class="field">
-            <label for="overview-show-by">Show by</label>
-            <select id="overview-show-by">
-              <option value="">None</option>
-              <option value="Sex">Sex</option>
-              <option value="Race/ethnicity" disabled>Race/ethnicity</option>
-              <option value="Age group" disabled>Age group</option>
-              <option value="Borough" disabled>Borough</option>
-            </select>
-          </div>
-          <div class="field" id="overview-sex-field" hidden>
-            <label for="overview-sex">Sex</label>
-            <select id="overview-sex">
-              <option>Female</option>
-              <option>Male</option>
-            </select>
-          </div>
         </div>
         <div class="overview-plot" id="overview-plot"></div>
         <p class="note">Each dot is a mock observation. Hover or focus the average tick for its rate and count.</p>
@@ -136,7 +170,14 @@ h1{margin:0 0 6px;font-size:clamp(1.6rem,3vw,2.1rem);line-height:1.2}
           <p><strong>X-ranked cause of death.</strong> <a href="#causes-of-death" id="causes-link">View causes of death</a></p>
         </div>
         <div class="data-card-footer">
-          <button class="download-button" type="button" data-card-download="overview">Download</button>
+          <details class="download-menu">
+            <summary class="download-button">Download</summary>
+            <div class="download-options" aria-label="Download options">
+              <button class="download-option" type="button">Chart image</button>
+              <button class="download-option" type="button">Chart data</button>
+              <button class="download-option" type="button">Full dataset</button>
+            </div>
+          </details>
         </div>
       </div>
     </section>
@@ -149,66 +190,102 @@ h1{margin:0 0 6px;font-size:clamp(1.6rem,3vw,2.1rem);line-height:1.2}
     <section class="panel" id="panel-time" role="tabpanel" aria-labelledby="tab-time">
       <div class="card display-card">
         <div class="card-toolbar">
+          <div class="card-control-group">
+            <div class="field control-field">
+              <span class="control-label">Metric</span>
+              <div class="rate-toggle" role="group" aria-label="Over-time rate display">
+                <button type="button" aria-pressed="true" disabled>Rate</button>
+                <button type="button" aria-pressed="false" disabled>Age-adjusted</button>
+              </div>
+            </div>
+            <div class="breakdown-controls">
+              <div class="field">
+                <label for="time-show-by">Show by</label>
+                <select id="time-show-by">
+                  <option value="">None</option>
+                  <option value="Borough" selected>Borough</option>
+                  <option value="Sex" disabled>Sex</option>
+                  <option value="Race/ethnicity" disabled>Race/ethnicity</option>
+                  <option value="Age group" disabled>Age group</option>
+                </select>
+              </div>
+              <div class="field" id="time-borough-field">
+                <label for="time-borough">Borough</label>
+                <select id="time-borough">
+                  <option>Bronx</option>
+                  <option>Brooklyn</option>
+                  <option>Manhattan</option>
+                  <option>Queens</option>
+                  <option>Staten Island</option>
+                </select>
+              </div>
+            </div>
+          </div>
           <button class="help-button" type="button" data-card-help="time" aria-label="Help with over-time chart" aria-haspopup="dialog" aria-controls="display-help-dialog" title="How to read the over-time chart">?</button>
-        </div>
-        <div class="breakdown-controls">
-          <div class="field">
-            <label for="time-show-by">Show by</label>
-            <select id="time-show-by">
-              <option value="">None</option>
-              <option value="Sex">Sex</option>
-              <option value="Race/ethnicity" disabled>Race/ethnicity</option>
-              <option value="Age group" disabled>Age group</option>
-              <option value="Borough" disabled>Borough</option>
-            </select>
-          </div>
-          <div class="field" id="time-sex-field" hidden>
-            <label for="time-sex">Sex</label>
-            <select id="time-sex">
-              <option>Female</option>
-              <option>Male</option>
-            </select>
-          </div>
         </div>
         <h3 id="trend-title">Mock trend over the past 10 years</h3>
         <div class="trend-legend" id="trend-legend" aria-label="Chart legend"></div>
         <div class="trend-chart" id="trend-chart"></div>
         <p class="note">Illustrative mock data. Shaded areas compare the selected demographic group with the overall trend.</p>
         <div class="data-card-footer">
-          <button class="download-button" type="button" data-card-download="time">Download</button>
+          <details class="download-menu">
+            <summary class="download-button">Download</summary>
+            <div class="download-options" aria-label="Download options">
+              <button class="download-option" type="button">Chart image</button>
+              <button class="download-option" type="button">Chart data</button>
+              <button class="download-option" type="button">Full dataset</button>
+            </div>
+          </details>
         </div>
       </div>
     </section>
     <section class="panel" id="panel-neighborhood" role="tabpanel" aria-labelledby="tab-neighborhood" hidden>
-      <div class="neighborhood-grid">
-        <section class="card neighborhood-card display-card" aria-labelledby="map-title">
-          <div class="card-toolbar">
-            <button class="help-button" type="button" data-card-help="map" aria-label="Help with neighborhood map" aria-haspopup="dialog" aria-controls="display-help-dialog" title="How to read the neighborhood map">?</button>
+      <section class="card neighborhood-card display-card" aria-labelledby="neighborhood-title">
+        <div class="card-toolbar">
+          <div class="card-control-group">
+            <div class="field control-field">
+              <span class="control-label">Metric</span>
+              <div class="rate-toggle" role="group" aria-label="Neighborhood rate display">
+                <button type="button" aria-pressed="true" disabled>Rate</button>
+                <button type="button" aria-pressed="false" disabled>Age-adjusted</button>
+              </div>
+            </div>
           </div>
-          <h3 id="map-title">NYC UHF42 map · mock data</h3>
-          <div class="leaflet-map" id="map" role="img" aria-label="Choropleth map of the 42 NYC UHF neighborhoods"></div>
-          <div class="map-legend" aria-label="Mock value legend"><span id="map-min"></span><span class="map-legend-gradient"></span><span id="map-max"></span></div>
-          <p class="map-error" id="map-error" role="status" hidden></p>
-          <div class="data-card-footer">
-            <button class="download-button" id="map-download" type="button" data-card-download="map" disabled>Download</button>
-          </div>
-        </section>
-        <section class="card neighborhood-card display-card" aria-labelledby="bar-chart-title">
-          <div class="card-toolbar">
-            <button class="help-button" type="button" data-card-help="bar" aria-label="Help with neighborhood bar chart" aria-haspopup="dialog" aria-controls="display-help-dialog" title="How to read the neighborhood bar chart">?</button>
-          </div>
-          <h3 id="bar-chart-title">UHF42 values for <span id="bar-indicator"></span></h3>
-          <div class="bar-list" id="bar-list" role="group" aria-label="Mock values by UHF42 neighborhood"></div>
-          <p class="note">Hover or focus a neighborhood on either view to highlight it in both.</p>
-          <div class="data-card-footer">
-            <button class="download-button" id="bar-download" type="button" data-card-download="bar" disabled>Download</button>
-          </div>
-        </section>
-      </div>
+          <button class="help-button" type="button" data-card-help="neighborhood" aria-label="Help with neighborhood map and bar chart" aria-haspopup="dialog" aria-controls="display-help-dialog" title="How to read the neighborhood displays">?</button>
+        </div>
+        <h3 id="neighborhood-title">By neighborhood · NYC UHF42 mock data</h3>
+        <div class="neighborhood-grid">
+          <section class="neighborhood-chart" aria-labelledby="map-title">
+            <h4 id="map-title">NYC UHF42 map</h4>
+            <div class="leaflet-map" id="map" role="img" aria-label="Choropleth map of the 42 NYC UHF neighborhoods"></div>
+            <div class="map-legend" aria-label="Mock value legend"><span id="map-min"></span><span class="map-legend-gradient"></span><span id="map-max"></span></div>
+            <p class="map-error" id="map-error" role="status" hidden></p>
+          </section>
+          <section class="neighborhood-chart" aria-labelledby="bar-chart-title">
+            <h4 id="bar-chart-title">UHF42 values for <span id="bar-indicator"></span></h4>
+            <div class="bar-list" id="bar-list" role="group" aria-label="Mock values by UHF42 neighborhood"></div>
+            <p class="note">Hover or focus a neighborhood on either view to highlight it in both.</p>
+          </section>
+        </div>
+        <div class="data-card-footer">
+          <details class="download-menu">
+            <summary class="download-button">Download</summary>
+            <div class="download-options" aria-label="Download options">
+              <button class="download-option" type="button">Chart image</button>
+              <button class="download-option" type="button">Chart data</button>
+              <button class="download-option" type="button">Full dataset</button>
+            </div>
+          </details>
+        </div>
+      </section>
     </section>
     <footer class="card about-data" aria-labelledby="about-data-title">
       <h2 id="about-data-title">About the data</h2>
       <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. These values are illustrative placeholders for this prototype and do not represent official statistics.</p>
+    </footer>
+        <footer class="card about-data" aria-labelledby="about-data-title">
+      <h2 id="internal-notes">Internal notes</h2>
+      <p>Another idea is to have the options and overview in a static pane, and have views in a scroling side pane. This would keep the overview on the screen, and would also let somebody keep a few vital notes and functions on the screen while they peruse other views.</p>
     </footer>
   </main>
 </div>
@@ -315,11 +392,11 @@ const topicLabel=document.getElementById("topic-label");
 const overviewPlot=document.getElementById("overview-plot");
 const causeRank=document.getElementById("cause-rank");
 const overviewShowBy=document.getElementById("overview-show-by");
-const overviewSexField=document.getElementById("overview-sex-field");
-const overviewSex=document.getElementById("overview-sex");
+const overviewBoroughField=document.getElementById("overview-borough-field");
+const overviewBorough=document.getElementById("overview-borough");
 const timeShowBy=document.getElementById("time-show-by");
-const timeSexField=document.getElementById("time-sex-field");
-const timeSex=document.getElementById("time-sex");
+const timeBoroughField=document.getElementById("time-borough-field");
+const timeBorough=document.getElementById("time-borough");
 const trendTitle=document.getElementById("trend-title");
 const trendLegend=document.getElementById("trend-legend");
 const trendChart=document.getElementById("trend-chart");
@@ -332,6 +409,14 @@ const barList=document.getElementById("bar-list");
 const mapError=document.getElementById("map-error");
 const mapColors=["#eff3ff","#c6dbef","#9ecae1","#6baed6","#3182bd","#08519c"];
 const trendYears=Array.from({length:10},(_,index)=>2017+index);
+const boroughs=["Bronx","Brooklyn","Manhattan","Queens","Staten Island"];
+const boroughFactors={
+  Bronx:{count:.18,rate:1.16},
+  Brooklyn:{count:.28,rate:1.08},
+  Manhattan:{count:.17,rate:.92},
+  Queens:{count:.28,rate:.96},
+  "Staten Island":{count:.09,rate:.84}
+};
 const uhfGeoJsonUrl="https://raw.githubusercontent.com/nycehs/NYC_geography/master/UHF42.geo.json";
 let map=null;
 let uhfLayer=null;
@@ -342,27 +427,9 @@ let minMapValue=0;
 let maxMapValue=1;
 const mapValues=new Map();
 const overviewData={
-  births:{
-    count:"12,345",rate:"12.3 per 1,000",
-    sex:{
-      Female:{count:"6,234",rate:"12.1 per 1,000"},
-      Male:{count:"6,111",rate:"12.5 per 1,000"}
-    }
-  },
-  "infant-mortality":{
-    count:"123",rate:"4.5 per 1,000",
-    sex:{
-      Female:{count:"55",rate:"4.0 per 1,000"},
-      Male:{count:"68",rate:"4.9 per 1,000"}
-    }
-  },
-  deaths:{
-    count:"12,345",rate:"123.4 per 100,000",ageAdjustedRate:"98.7 per 100,000",
-    sex:{
-      Female:{count:"6,500",rate:"119.2 per 100,000"},
-      Male:{count:"5,845",rate:"128.1 per 100,000"}
-    }
-  }
+  births:{count:"12,345",rate:"12.3 per 1,000"},
+  "infant-mortality":{count:"123",rate:"4.5 per 1,000"},
+  deaths:{count:"12,345",rate:"123.4 per 100,000",ageAdjustedRate:"98.7 per 100,000"}
 };
 
 function addLegendItem(label,className,color){
@@ -375,12 +442,13 @@ function addLegendItem(label,className,color){
 }
 
 function getTrendData(){
-  const demographic=timeShowBy.value==="Sex"?timeSex.value:null;
+  const demographic=timeShowBy.value==="Borough"?timeBorough.value:null;
   const indicatorSeed=(Number(topic.selectedIndex)+1)*7+Number(indicator.value)*3;
   const overall=trendYears.map((_,index)=>42+indicatorSeed*1.6+index*.48+Math.sin((index+indicatorSeed)*.68)*2.1);
   const group=demographic?overall.map((value,index)=>{
-    const direction=demographic==="Female"?0:1.35;
-    return value+Math.sin(index*.92+indicatorSeed+direction)*4.5+(index-4.5)*(demographic==="Female"?.32:-.24);
+    const boroughIndex=boroughs.indexOf(demographic);
+    const direction=boroughIndex*.55;
+    return value+Math.sin(index*.92+indicatorSeed+direction)*4.5+(index-4.5)*(boroughIndex%2===0?.32:-.24);
   }):null;
   return{demographic,overall,group};
 }
@@ -452,9 +520,13 @@ function normalRandom(random){
 function getOverviewRows(){
   const data=overviewData[topic.value];
   const rows=[{label:"Citywide",...data}];
-  if(overviewShowBy.value==="Sex"){
-    const sex=overviewSex.value;
-    rows.push({label:`${sex} (sex)`,...data.sex[sex]});
+  if(overviewShowBy.value==="Borough"){
+    const borough=overviewBorough.value;
+    const factor=boroughFactors[borough];
+    const rate=Number.parseFloat(data.rate);
+    const rateUnit=data.rate.replace(/^[\d.]+\s*/,"");
+    const count=Math.round(Number(data.count.replace(/,/g,""))*factor.count).toLocaleString("en-US");
+    rows.push({label:`${borough} (borough)`,count,rate:`${(rate*factor.rate).toFixed(1)} ${rateUnit}`});
   }
   return rows;
 }
@@ -555,8 +627,6 @@ function renderNeighborhood(){
   maxMapValue=Math.max(...records.map(record=>record.value));
   mapValues.clear();
   records.forEach(record=>mapValues.set(record.code,record.value));
-  document.getElementById("map-download").disabled=false;
-  document.getElementById("bar-download").disabled=false;
   document.getElementById("map-min").textContent=minMapValue.toFixed(1);
   document.getElementById("map-max").textContent=maxMapValue.toFixed(1);
   barList.replaceChildren(...records.sort((a,b)=>a.value-b.value).map(record=>{
@@ -661,15 +731,15 @@ function updateTitle(){
 topic.addEventListener("change",updateIndicators);
 indicator.addEventListener("change",updateTitle);
 overviewShowBy.addEventListener("change",()=>{
-  overviewSexField.hidden=overviewShowBy.value!=="Sex";
+  overviewBoroughField.hidden=overviewShowBy.value!=="Borough";
   renderOverviewPlot();
 });
-overviewSex.addEventListener("change",renderOverviewPlot);
+overviewBorough.addEventListener("change",renderOverviewPlot);
 timeShowBy.addEventListener("change",()=>{
-  timeSexField.hidden=timeShowBy.value!=="Sex";
+  timeBoroughField.hidden=timeShowBy.value!=="Borough";
   renderTrend();
 });
-timeSex.addEventListener("change",renderTrend);
+timeBorough.addEventListener("change",renderTrend);
 updateIndicators();
 initUhfMap();
 
@@ -708,84 +778,34 @@ const displayHelp={
     title:"About the overview",
     paragraphs:[
       "Each dot represents a mock observation. The vertical tick marks the average rate; hover or focus it to see the rate and count.",
-      "Use Show by to add a Female or Male comparison row. The Rate and Age-adjusted controls are visual placeholders."
+      "Use Show by to add a selected borough comparison row. The Rate and Age-adjusted controls are visual placeholders."
     ]
   },
   time:{
     title:"About the over-time chart",
     paragraphs:[
-      "The chart shows illustrative values for the past 10 years. When a sex is selected, the second line compares that group with the overall trend.",
+      "The chart shows illustrative values for the past 10 years. When a borough is selected, the second line compares that borough with the overall trend.",
       "Shaded areas indicate where the selected group is higher or lower than the overall value. All values are mock data."
     ]
   },
-  map:{
-    title:"About the neighborhood map",
+  neighborhood:{
+    title:"About the neighborhood displays",
     paragraphs:[
       "The map shows mock indicator values for NYC's 42 UHF neighborhoods. Darker shading represents a higher value in this illustration.",
-      "Hover or focus a neighborhood to highlight its matching bar. The geography is UHF42; the displayed values are not official statistics."
-    ]
-  },
-  bar:{
-    title:"About the neighborhood bar chart",
-    paragraphs:[
-      "Bars show the same mock UHF42 values as the map, ordered from lower to higher values.",
-      "Hover or focus a bar to highlight its matching neighborhood on the map. All values are illustrative placeholders."
+      "The adjacent bars show the same values; hover or focus either view to highlight its match. These are illustrative placeholders, not official statistics."
     ]
   }
 };
 
-function csv(rows){
-  return rows.map(row=>row.map(value=>`"${String(value??"").replace(/"/g,'""')}"`).join(",")).join("\r\n");
-}
-
-function downloadCsv(rows,filename){
-  const blob=new Blob([csv(rows)],{type:"text/csv;charset=utf-8"});
-  const url=URL.createObjectURL(blob);
-  const link=document.createElement("a");
-  link.href=url;
-  link.download=filename;
-  document.body.append(link);
-  link.click();
-  link.remove();
-  setTimeout(()=>URL.revokeObjectURL(url),1000);
-}
-
-function getDownloadRows(kind){
-  if(kind==="overview"){
-    return[
-      ["Group","Count","Rate"],
-      ...getOverviewRows().map(row=>[row.label,row.count,row.rate])
-    ];
-  }
-  if(kind==="time"){
-    const{demographic,overall,group}=getTrendData();
-    const headers=["Year","Overall mock value"];
-    if(group)headers.push(`${demographic} mock value`);
-    return[
-      headers,
-      ...trendYears.map((year,index)=>[
-        year,
-        overall[index].toFixed(1),
-        ...(group?[group[index].toFixed(1)]:[])
-      ])
-    ];
-  }
-  if(kind==="map"||kind==="bar"){
-    if(!uhfFeatures.length)throw new Error("Neighborhood data is not available yet.");
-    return[
-      ["UHF42 code","Neighborhood","Mock indicator value"],
-      ...uhfFeatures.map(feature=>{
-        const code=geocodeOf(feature);
-        const value=mapValues.get(code);
-        if(value===undefined)throw new Error(`No mock value is available for UHF42 ${code}.`);
-        return[code,geonameOf(feature),value.toFixed(1)];
-      })
-    ];
-  }
-  throw new Error(`Unknown display download: ${kind}`);
-}
-
 document.addEventListener("click",event=>{
+  const downloadOption=event.target.closest(".download-option");
+  if(downloadOption){
+    downloadOption.closest(".download-menu").open=false;
+    return;
+  }
+  if(!event.target.closest(".download-menu")){
+    document.querySelectorAll(".download-menu[open]").forEach(menu=>menu.open=false);
+  }
   const helpButton=event.target.closest("[data-card-help]");
   if(helpButton){
     const content=displayHelp[helpButton.dataset.cardHelp];
@@ -797,19 +817,6 @@ document.addEventListener("click",event=>{
       return paragraph;
     }));
     displayHelpDialog.showModal();
-    return;
-  }
-  const downloadButton=event.target.closest("[data-card-download]");
-  if(downloadButton){
-    try{
-      const kind=downloadButton.dataset.cardDownload;
-      const indicatorSlug=pageTitle.textContent.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")||"indicator";
-      const filename=`${indicatorSlug}-${kind}-data.csv`;
-      downloadCsv(getDownloadRows(kind),filename);
-    }catch(error){
-      console.error("Unable to create display download.",error);
-      window.alert("Unable to create this download. Please try again.");
-    }
   }
 });
 </script>
