@@ -15,8 +15,8 @@ aside h2{margin:0 0 20px;font-size:1.1rem}
 .field{margin-bottom:18px}
 label{display:block;margin-bottom:6px;color:var(--muted);font-size:.875rem;font-weight:600}
 select{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:inherit;font:inherit}
-.topic-pills{display:flex;flex-wrap:wrap;gap:6px}
-.topic-pill{padding:6px 10px;border:1px solid var(--line);border-radius:999px;background:var(--panel);color:inherit;font:inherit;font-size:.875rem;cursor:pointer}
+.topic-pills{display:grid;gap:6px}
+.topic-pill{width:100%;padding:6px 10px;border:1px solid var(--line);border-radius:999px;background:var(--panel);color:inherit;text-align:left;font:inherit;font-size:.875rem;cursor:pointer}
 .topic-pill[aria-pressed="true"]{border-color:var(--accent);background:var(--accent);color:#fff}
 .topic-pill:hover{border-color:var(--accent)}
 .topic-pill:focus-visible,.indicator-option:focus-visible{outline:3px solid var(--accent);outline-offset:1px}
@@ -75,13 +75,12 @@ h1{margin:0 0 6px;font-size:clamp(1.6rem,3vw,2.1rem);line-height:1.2}
 .summary-section{margin-bottom:24px}
 .summary-section[hidden]{display:none}
 .summary-card .cause-rank{margin-top:0}
-.infant-summary-chart svg{display:block;width:100%;max-width:560px;height:auto}
-.infant-trend-legend{display:flex;flex-wrap:wrap;gap:8px 18px;margin:8px 0;color:var(--muted);font-size:.875rem;list-style:none;padding:0}
-.infant-trend-legend li{display:inline-flex;align-items:center;gap:7px;opacity:.5}
-.infant-trend-legend li[aria-current="true"]{color:#20252b;font-weight:700;opacity:1}
-.infant-trend-swatch{display:inline-block;width:20px;height:3px;background:var(--series-color)}
-.summary-placeholder{min-height:96px;display:grid;place-items:center;margin:0;padding:20px;border:2px dashed var(--line);border-radius:8px;color:var(--muted);text-align:center}
-.summary-placeholder[hidden]{display:none}
+.infant-trend-grid{display:grid;grid-template-columns:repeat(3,minmax(180px,1fr));gap:10px;overflow-x:auto}
+.infant-trend-card{min-width:0;padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--panel)}
+.infant-trend-card.is-selected{border:2px solid var(--accent);padding:7px;background:#edf5fb}
+.infant-trend-card h3{margin:0 0 4px;font-size:.8rem;line-height:1.25}
+.infant-trend-card svg{display:block;width:100%;height:auto}
+.infant-trend-unit{margin-top:4px;font-size:.75rem}
 .note{margin:8px 0 0;color:var(--muted);font-size:.875rem}
 .breakdown-controls{display:flex;flex-wrap:wrap;gap:12px;margin:18px 0 12px}
 .breakdown-controls .field{flex:0 1 260px;max-width:100%;margin:0}
@@ -178,7 +177,6 @@ h1{margin:0 0 6px;font-size:clamp(1.6rem,3vw,2.1rem);line-height:1.2}
       <h2 class="section-title" id="summary-title">Summary</h2>
       <div class="card summary-card">
         <div class="infant-summary-chart" id="infant-summary-chart" hidden></div>
-        <p class="summary-placeholder" id="deaths-summary-placeholder" hidden>Mortality summary placeholder.</p>
         <div class="cause-rank" id="cause-rank" hidden>
           <p><strong>X-ranked cause of death.</strong> <a href="#causes-of-death" id="causes-link">View causes of death</a></p>
         </div>
@@ -346,16 +344,16 @@ h1{margin:0 0 6px;font-size:clamp(1.6rem,3vw,2.1rem);line-height:1.2}
 const indicators={
   births:[
     {name:"Births"},
-    {name:"Exclusive breast feeding",group:"Birth characteristics"},
-    {name:"First live birth",group:"Birth characteristics"},
-    {name:"Foreign born mother",group:"Birth characteristics"},
-    {name:"Late or no prenatal care",group:"Birth characteristics"},
-    {name:"Low birth weight",group:"Birth characteristics"},
-    {name:"Mother not married",group:"Birth characteristics"},
-    {name:"Mothers ancestry Hispanic",group:"Birth characteristics"},
-    {name:"On Medicaid",group:"Birth characteristics"},
-    {name:"Prepregnancy obesity",group:"Birth characteristics"},
-    {name:"Preterm",group:"Birth characteristics"}
+    {name:"Exclusive breast feeding",group:"Birth characteristics",indented:true},
+    {name:"First live birth",group:"Birth characteristics",indented:true},
+    {name:"Foreign born mother",group:"Birth characteristics",indented:true},
+    {name:"Late or no prenatal care",group:"Birth characteristics",indented:true},
+    {name:"Low birth weight",group:"Birth characteristics",indented:true},
+    {name:"Mother not married",group:"Birth characteristics",indented:true},
+    {name:"Mothers ancestry Hispanic",group:"Birth characteristics",indented:true},
+    {name:"On Medicaid",group:"Birth characteristics",indented:true},
+    {name:"Prepregnancy obesity",group:"Birth characteristics",indented:true},
+    {name:"Preterm",group:"Birth characteristics",indented:true}
   ],
   "infant-mortality":[
     {name:"Infant mortality"},
@@ -442,7 +440,6 @@ const overviewPlot=document.getElementById("overview-plot");
 const overviewRowLabels=document.getElementById("overview-row-labels");
 const summaryPanel=document.getElementById("summary-panel");
 const infantSummaryChart=document.getElementById("infant-summary-chart");
-const deathsSummaryPlaceholder=document.getElementById("deaths-summary-placeholder");
 const causeRank=document.getElementById("cause-rank");
 const overviewShowBy=document.getElementById("overview-show-by");
 const overviewBorough=document.getElementById("overview-borough");
@@ -630,33 +627,28 @@ function renderOverviewPlot(){
 }
 
 function renderInfantMortalitySummary(selectedIndicator){
-  const width=420,height=190,plot={left:42,right:408,top:18,bottom:154};
+  const width=240,height=110,plot={left:30,right:234,top:8,bottom:86};
   const min=1,max=4.5;
-  const x=index=>plot.left+(plot.right-plot.left)*index/5;
+  const x=index=>plot.left+(plot.right-plot.left)*index/(infantMortalityTrend[0].values.length-1);
   const y=value=>plot.bottom-(value-min)/(max-min)*(plot.bottom-plot.top);
-  let svg=`<svg viewBox="0 0 ${width} ${height}" role="img" aria-label="Infant mortality trends per 1,000 live births">`;
-  for(let tick=min;tick<=4;tick++){
-    const position=y(tick);
-    svg+=`<line x1="${plot.left}" x2="${plot.right}" y1="${position}" y2="${position}" stroke="#d9dde1"/>`;
-    svg+=`<text x="${plot.left-8}" y="${position+4}" text-anchor="end" fill="#606a73" font-size="11">${tick.toFixed(1)}</text>`;
-  }
-  svg+=`<line x1="${plot.left}" x2="${plot.right}" y1="${plot.bottom}" y2="${plot.bottom}" stroke="#9aa3aa"/>`;
-  infantMortalityTrend.forEach(series=>{
+  const cards=infantMortalityTrend.map(series=>{
     const active=series.indicator===selectedIndicator;
     const points=series.values.map((value,index)=>`${x(index)},${y(value)}`).join(" ");
     const values=series.values.map(value=>value.toFixed(1));
-    svg+=`<g opacity="${active?1:.42}"><polyline data-indicator="${series.indicator}" points="${points}" fill="none" stroke="${series.color}" stroke-width="${active?4:1.75}" stroke-linecap="round" stroke-linejoin="round"><title>${series.name}: ${values.join(", ")}</title></polyline>`;
+    let svg=`<svg viewBox="0 0 ${width} ${height}" role="img" aria-label="${series.name} trend per 1,000 live births">`;
+    for(const tick of [2,4]){
+      const position=y(tick);
+      svg+=`<line x1="${plot.left}" x2="${plot.right}" y1="${position}" y2="${position}" stroke="#d9dde1"/>`;
+      svg+=`<text x="${plot.left-6}" y="${position+3}" text-anchor="end" fill="#606a73" font-size="9">${tick}</text>`;
+    }
+    svg+=`<polyline points="${points}" fill="none" stroke="${series.color}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><title>${series.name}: ${values.join(", ")}</title></polyline>`;
     series.values.forEach((value,index)=>{
-      svg+=`<circle cx="${x(index)}" cy="${y(value)}" r="${active?3.5:2.3}" fill="${series.color}"><title>${series.name}: ${value.toFixed(1)} per 1,000 live births</title></circle>`;
+      svg+=`<circle cx="${x(index)}" cy="${y(value)}" r="2.6" fill="${series.color}"><title>${series.name}: ${value.toFixed(1)} per 1,000 live births</title></circle>`;
     });
-    svg+="</g>";
-  });
-  svg+="</svg>";
-  const legend=infantMortalityTrend.map(series=>{
-    const active=series.indicator===selectedIndicator;
-    return `<li style="--series-color:${series.color}" aria-current="${active}"><span class="infant-trend-swatch"></span>${series.name}</li>`;
+    svg+="</svg>";
+    return `<article class="infant-trend-card${active?" is-selected":""}"${active?' aria-current="true"':""}><h3>${series.name}</h3>${svg}</article>`;
   }).join("");
-  infantSummaryChart.innerHTML=`${svg}<ul class="infant-trend-legend" aria-label="Infant mortality trend legend">${legend}</ul><p class="note">Per 1,000 live births</p>`;
+  infantSummaryChart.innerHTML=`<div class="infant-trend-grid">${cards}</div><p class="note infant-trend-unit">Per 1,000 live births</p>`;
 }
 
 function syncOverviewRowLabels(){
@@ -849,11 +841,11 @@ function updateTitle(){
   renderOverviewPlot();
   renderTrend();
   renderNeighborhood();
-  summaryPanel.hidden=selectedTopic==="births";
-  infantSummaryChart.hidden=selectedTopic!=="infant-mortality";
-  renderInfantMortalitySummary(selected.name);
+  const isInfantMortality=selectedTopic==="infant-mortality";
   const isDeathCause=selectedTopic==="deaths"&&selected.group==="Deaths due to:";
-  deathsSummaryPlaceholder.hidden=selectedTopic!=="deaths"||isDeathCause;
+  summaryPanel.hidden=!isInfantMortality&&!isDeathCause;
+  infantSummaryChart.hidden=!isInfantMortality;
+  renderInfantMortalitySummary(selected.name);
   causeRank.hidden=!isDeathCause;
 }
 
