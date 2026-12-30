@@ -1,0 +1,992 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Births and mortality</title>
+<style>
+:root{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:#20252b;background:#f5f6f7;--panel:#fff;--line:#d9dde1;--muted:#606a73;--accent:#1769aa}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:90px}
+body{margin:0;line-height:1.5}
+.app{display:grid;grid-template-columns:260px minmax(0,1fr);min-height:100vh}
+aside{position:sticky;top:0;align-self:start;height:100vh;overflow-y:auto;padding:28px 20px;background:var(--panel);border-right:1px solid var(--line)}
+aside h2{margin:0 0 20px;font-size:1.1rem}
+.field{margin-bottom:18px}
+label{display:block;margin-bottom:6px;color:var(--muted);font-size:.875rem;font-weight:600}
+select{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:inherit;font:inherit}
+.topic-pills{display:grid;gap:6px}
+.topic-pill{width:100%;padding:6px 10px;border:1px solid var(--line);border-radius:999px;background:var(--panel);color:inherit;text-align:left;font:inherit;font-size:.875rem;cursor:pointer}
+.topic-pill[aria-pressed="true"]{border-color:var(--accent);background:var(--accent);color:#fff}
+.topic-pill:hover{border-color:var(--accent)}
+.topic-pill:focus-visible,.indicator-option:focus-visible{outline:3px solid var(--accent);outline-offset:1px}
+.indicator-list{height:213px;overflow-y:auto;border:1px solid var(--line);border-radius:6px;background:var(--panel)}
+.indicator-group-title{padding:8px 10px 4px;color:var(--muted);font-size:.8rem;font-weight:700}
+.indicator-option{display:block;width:100%;padding:7px 10px;border:0;background:transparent;color:inherit;text-align:left;font:inherit;font-size:.875rem;line-height:1.35;cursor:pointer}
+.indicator-group-indented .indicator-option{padding-left:24px}
+.indicator-option[aria-pressed="true"]{background:#e8f1f8;color:#124f80;font-weight:600}
+.indicator-option:hover{background:#f1f5f8}
+.group-menu{position:relative}
+.group-menu summary{position:relative;display:flex;align-items:center;min-height:42px;padding:8px 36px 8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--panel);cursor:pointer;list-style:none}
+.group-menu summary::-webkit-details-marker{display:none}
+.group-menu summary::after{position:absolute;right:12px;content:"";border:5px solid transparent;border-top-color:currentColor;transform:translateY(3px)}
+.group-menu[open] summary::after{transform:translateY(-2px) rotate(180deg)}
+.group-panel{position:absolute;top:calc(100% + 4px);right:0;left:0;z-index:30;display:grid;gap:8px;max-height:55vh;overflow-y:auto;padding:12px;border:1px solid var(--line);border-radius:8px;background:var(--panel);box-shadow:0 6px 20px #0002}
+.group-panel input{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:inherit;font:inherit}
+.group-panel input:focus-visible,.group-menu summary:focus-visible,.group-option:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.group-options{display:grid;gap:12px}
+.group-options [role="group"]{display:grid;gap:2px;padding-top:8px;border-top:1px solid var(--line)}
+.group-options h3{margin:4px 8px 2px;color:var(--muted);font-size:.75rem}
+.group-option{width:100%;padding:7px 8px;border:0;border-radius:4px;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.group-option:hover,.group-option[aria-selected="true"]{background:#f1f5f8}
+.other-options{margin:0 0 18px;padding-top:14px;border-top:1px solid var(--line)}
+.other-options summary{position:relative;padding-right:28px;font-size:.875rem;font-weight:600;cursor:pointer;list-style:none}
+.other-options summary::-webkit-details-marker{display:none}
+.other-options summary::after{position:absolute;right:10px;content:"";border:5px solid transparent;border-top-color:currentColor;transform:translateY(3px)}
+.other-options[open] summary::after{transform:translateY(-2px) rotate(180deg)}
+.other-options-content{display:grid;gap:14px;padding-top:16px}
+.other-options-content .field{margin:0}
+main{width:min(100%,1080px);min-width:0;padding:36px clamp(20px,4vw,56px)}
+h1{margin:0 0 6px;font-size:clamp(1.6rem,3vw,2.1rem);line-height:1.2}
+.subtitle{margin:0 0 24px;color:var(--muted)}
+.sticky-indicator-bar{display:flex;justify-content:flex-start;align-items:center;gap:16px;flex-wrap:wrap;margin:0 0 8px;padding:8px 0;background:#f5f6f7}
+.sticky-indicator-bar h1{flex:1 1 260px;margin:0;font-size:clamp(1.3rem,2.4vw,1.8rem)}
+.group-subtitle{margin:6px 0 0;color:var(--muted);font-size:.875rem}
+.group-subtitle strong{color:#20252b;font-weight:700}
+.sticky-controls{display:flex;align-items:flex-end;gap:14px;flex-wrap:wrap}
+.section-title{margin:0 0 12px;font-size:1.15rem}
+.view-section{margin-top:32px;padding-top:14px;border-top:1px solid var(--line);scroll-margin-top:90px}
+.view-section[hidden]{display:none}
+.view-section>.section-title{margin-bottom:10px;color:var(--muted);font-size:.875rem;font-weight:600}
+.view-description{max-width:900px;margin:0 0 16px;font-size:clamp(1.25rem,2.4vw,1.75rem);font-weight:600;line-height:1.35}
+.empty-chart-space{min-height:320px}
+.view-note{max-width:80ch;margin:8px 2px 0;color:var(--muted);font-size:.75rem;line-height:1.5}
+.view-note strong{color:#20252b}
+.card{padding:20px;background:var(--panel);border:1px solid var(--line);border-radius:8px}
+.help-button{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border:1px solid var(--line);border-radius:50%;background:var(--panel);color:var(--muted);font:700 14px system-ui,sans-serif;cursor:pointer}
+.control-field{display:flex;flex-direction:column;gap:6px;margin:0}
+.control-label{display:block;color:var(--muted);font-size:.875rem;font-weight:600;line-height:1.5}
+.help-button:hover,.download-button:hover{background:#edf3f7;color:#20252b}
+.help-button:focus-visible,.download-button:focus-visible,.download-option:focus-visible,.dialog-close:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.data-card-footer{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:16px;padding-top:12px;border-top:1px solid var(--line)}
+.chart-help{display:inline-flex;align-items:center;gap:8px;padding:4px 0;border:0;background:none;color:var(--accent);font:inherit;font-size:.8125rem;text-align:left;text-decoration:underline;cursor:pointer}
+.question-mark{display:inline-grid;place-items:center;width:20px;height:20px;border:1px solid currentColor;border-radius:50%;font-size:.75rem;font-weight:700;text-decoration:none}
+.chart-help:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.page-toc{margin-top:24px;padding-top:14px;border-top:1px solid var(--line)}
+.page-toc-label{display:block;margin-bottom:6px;color:var(--muted);font-size:.8125rem;font-weight:600}
+.page-toc ul{display:grid;gap:2px;margin:0;padding:0;list-style:none}
+.page-toc a{display:block;padding:7px 10px;border-radius:6px;color:inherit;text-decoration:none}
+.page-toc a:hover{background:#f1f5f8;text-decoration:underline}
+.page-toc a:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.major-section{margin-top:48px;padding-top:24px;border-top:2px solid var(--line);scroll-margin-top:90px}
+.major-section h2{margin:0 0 16px;font-size:1.4rem;line-height:1.3}
+.understanding-copy{max-width:70ch;color:var(--muted)}
+.download-actions{display:flex;flex-wrap:wrap;gap:12px}
+.major-download-button{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:10px 18px;border:0;border-radius:6px;background:var(--accent);color:#fff;font:inherit;font-weight:700}
+.major-download-button:disabled{opacity:1;cursor:not-allowed}
+.major-download-button svg{width:20px;height:20px}
+.related-data{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.related-item{min-height:84px;padding:18px;border:1px solid var(--line);border-radius:8px;background:var(--panel);cursor:pointer;transition:background-color .15s ease,border-color .15s ease,box-shadow .15s ease}
+.related-item:hover{border-color:var(--accent);background:#f1f5f8;box-shadow:0 4px 14px #0002}
+.related-item h3{margin:0;font-size:1rem;font-weight:600}
+.related-topics-section .related-item{min-height:100px;padding:22px}
+.related-topics-section .related-item h3{font-size:1.2rem;font-weight:700}
+.download-menu{position:relative}
+.download-button{display:inline-flex;align-items:center;gap:8px;list-style:none;padding:6px 12px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:inherit;font:inherit;font-size:.875rem;cursor:pointer}
+.download-button::-webkit-details-marker{display:none}
+.download-button::after{content:"▾";font-size:.75rem}
+.download-menu[open] .download-button::after{content:"▴"}
+.download-options{position:absolute;right:0;bottom:calc(100% + 6px);z-index:10;min-width:180px;padding:4px;border:1px solid var(--line);border-radius:6px;background:var(--panel);box-shadow:0 4px 12px #0002}
+.download-option{display:block;width:100%;padding:8px 10px;border:0;border-radius:4px;background:transparent;color:inherit;text-align:left;font:inherit;cursor:pointer}
+.download-option:hover{background:#edf3f7}
+.note{margin:8px 0 0;color:var(--muted);font-size:.875rem}
+.cause-rank{margin-top:16px;padding:14px 16px;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
+.cause-rank p{margin:0}
+.cause-rank a{color:var(--accent)}
+.placeholder{min-height:200px;display:grid;place-items:center;padding:24px;border:2px dashed var(--line);border-radius:8px;color:var(--muted);text-align:center}
+.modal-dialog{width:min(520px,calc(100% - 32px));padding:0;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:inherit}
+.modal-dialog::backdrop{background:rgb(0 0 0 / 45%)}
+.dialog-header{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--line)}
+.dialog-header h2{margin:0;font-size:1.15rem}
+.dialog-body{padding:20px}
+.dialog-close{padding:4px 10px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:inherit;font:inherit;cursor:pointer}
+@media(max-width:720px){.app{grid-template-columns:1fr}aside{position:static;height:auto;overflow:visible;border-right:0;border-bottom:1px solid var(--line)}.related-data{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.related-data{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside aria-label="Indicator selection">
+    <h2>Explore indicators</h2>
+    <div class="field">
+      <span class="control-label" id="topic-picker-label">Topic</span>
+      <div class="topic-pills" id="topic" role="group" aria-labelledby="topic-picker-label">
+        <button class="topic-pill" type="button" data-topic="births" aria-pressed="true">Births</button>
+        <button class="topic-pill" type="button" data-topic="infant-mortality" aria-pressed="false">Infant Mortality</button>
+        <button class="topic-pill" type="button" data-topic="deaths" aria-pressed="false">Deaths</button>
+      </div>
+    </div>
+    <div class="field">
+      <span class="control-label" id="indicator-picker-label">Indicator</span>
+      <div class="indicator-list" id="indicator" role="group" aria-labelledby="indicator-picker-label"></div>
+    </div>
+    <div class="field">
+      <span class="control-label" id="group-picker-label">Group</span>
+      <details class="group-menu" id="group-menu" aria-labelledby="group-picker-label">
+        <summary><span id="selected-group">All New Yorkers</span></summary>
+        <div class="group-panel">
+          <label for="group-search">Search groups</label>
+          <input id="group-search" type="search" autocomplete="off" placeholder="Type to filter options">
+          <div class="group-options" id="group-options" role="listbox" aria-label="Group"></div>
+        </div>
+      </details>
+    </div>
+    <details class="other-options">
+      <summary>Other options</summary>
+      <div class="other-options-content">
+        <div class="field">
+          <label for="year-select">Year</label>
+          <select id="year-select" disabled>
+            <option selected>2026</option><option>2025</option><option>2024</option><option>2023</option>
+            <option>2022</option><option>2021</option><option>2020</option><option>2019</option>
+            <option>2018</option><option>2017</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="metric-select">Metric</label>
+          <select id="metric-select" disabled>
+            <option>Number</option><option selected>Rate</option><option>Age-adjusted</option>
+          </select>
+        </div>
+      </div>
+    </details>
+    <nav class="page-toc" aria-label="Page sections">
+      <span class="page-toc-label">On this page</span>
+      <ul>
+        <li><a href="#overview">Data</a></li>
+        <li><a href="#understanding">Notes</a></li>
+        <li><a href="#related-indicators">Related</a></li>
+      </ul>
+    </nav>
+  </aside>
+  <main>
+    <strong>Vital Statistics</strong>
+    <div class="sticky-indicator-bar">
+      <h1 id="page-title">Births</h1>
+    </div>
+    <p class="group-subtitle" id="group-subtitle">For all New York City residents.</p>
+    <section class="view-section" id="overview" aria-labelledby="overview-title">
+      <h2 class="section-title" id="overview-title">Overview</h2>
+      <h3 class="view-description">Lorem ipsum dolor sit amet, consectetur adipiscing elit. Integer at felis sed nisl feugiat consequat.</h3>
+      <div class="card display-card">
+        <div class="empty-chart-space" aria-hidden="true"></div>
+        <div class="data-card-footer">
+          <button class="chart-help" type="button" data-card-help="overview" aria-haspopup="dialog" aria-controls="display-help-dialog"><span class="question-mark" aria-hidden="true">?</span>How to interpret this chart</button>
+          <details class="download-menu">
+            <summary class="download-button">Download</summary>
+            <div class="download-options" aria-label="Download options">
+              <button class="download-option" type="button">Chart image</button>
+              <button class="download-option" type="button">Chart data</button>
+              <button class="download-option" type="button">Full dataset</button>
+            </div>
+          </details>
+        </div>
+      </div>
+      <p class="view-note"><strong>Notes:</strong> Additional information about this indicator will appear here.</p>
+      <div class="cause-rank" id="cause-rank" hidden>
+        <p><strong>Xth-ranked cause of death.</strong> <a class="causes-link" href="#causes-of-death">View leading causes of death</a></p>
+      </div>
+    </section>
+
+    <section class="view-section" id="over-time" aria-labelledby="over-time-title">
+      <h2 class="section-title" id="over-time-title">Over time</h2>
+      <h3 class="view-description">Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</h3>
+      <div class="card display-card">
+        <div class="empty-chart-space" aria-hidden="true"></div>
+        <div class="data-card-footer">
+          <button class="chart-help" type="button" data-card-help="time" aria-haspopup="dialog" aria-controls="display-help-dialog"><span class="question-mark" aria-hidden="true">?</span>How to interpret this chart</button>
+          <details class="download-menu">
+            <summary class="download-button">Download</summary>
+            <div class="download-options" aria-label="Download options">
+              <button class="download-option" type="button">Chart image</button>
+              <button class="download-option" type="button">Chart data</button>
+              <button class="download-option" type="button">Full dataset</button>
+            </div>
+          </details>
+        </div>
+      </div>
+      <p class="view-note"><strong>Notes:</strong> Additional information about trends will appear here.</p>
+    </section>
+    <section class="view-section" id="by-neighborhood" aria-labelledby="by-neighborhood-title">
+      <h2 class="section-title" id="by-neighborhood-title">By neighborhood</h2>
+      <h3 class="view-description">Lorem ipsum dolor sit amet, consectetur adipiscing elit. Phasellus volutpat, lectus et pretium aliquam, neque erat.</h3>
+      <section class="card neighborhood-card display-card">
+        <div class="empty-chart-space" aria-hidden="true"></div>
+        <div class="data-card-footer">
+          <button class="chart-help" type="button" data-card-help="neighborhood" aria-haspopup="dialog" aria-controls="display-help-dialog"><span class="question-mark" aria-hidden="true">?</span>How to interpret this chart</button>
+          <details class="download-menu">
+            <summary class="download-button">Download</summary>
+            <div class="download-options" aria-label="Download options">
+              <button class="download-option" type="button">Chart image</button>
+              <button class="download-option" type="button">Chart data</button>
+              <button class="download-option" type="button">Full dataset</button>
+            </div>
+          </details>
+        </div>
+      </section>
+      <p class="view-note"><strong>Notes:</strong> Additional information about neighborhood data will appear here.</p>
+    </section>
+    <section class="view-section" id="leading-causes" aria-labelledby="leading-causes-title" hidden>
+      <h2 class="section-title" id="leading-causes-title">Leading Causes</h2>
+      <h3 class="view-description">Lorem ipsum dolor sit amet, consectetur adipiscing elit. Integer at felis sed nisl feugiat consequat.</h3>
+      <div class="card display-card">
+        <div class="empty-chart-space" aria-hidden="true"></div>
+        <div class="data-card-footer">
+          <button class="chart-help" type="button" data-card-help="leading-causes" aria-haspopup="dialog" aria-controls="display-help-dialog"><span class="question-mark" aria-hidden="true">?</span>How to interpret this chart</button>
+          <details class="download-menu">
+            <summary class="download-button">Download</summary>
+            <div class="download-options" aria-label="Download options">
+              <button class="download-option" type="button">Chart image</button>
+              <button class="download-option" type="button">Chart data</button>
+              <button class="download-option" type="button">Full dataset</button>
+            </div>
+          </details>
+        </div>
+      </div>
+      <p class="view-note"><strong>Notes:</strong> Additional information about leading causes will appear here.</p>
+    </section>
+    <section class="major-section" id="understanding" aria-labelledby="understanding-title">
+      <h2 id="understanding-title">Understanding <span id="understanding-indicator">Births</span></h2>
+      <p class="understanding-copy">Lorem ipsum dolor sit amet, consectetur adipiscing elit. Integer at felis sed nisl feugiat consequat. Vivamus vitae magna euismod, tincidunt justo vitae, sollicitudin ipsum.</p>
+      <p class="understanding-copy">Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque laudantium. Totam rem aperiam, eaque ipsa quae ab illo inventore veritatis et quasi architecto beatae vitae dicta sunt explicabo.</p>
+      <p class="understanding-copy">Nemo enim ipsam voluptatem quia voluptas sit aspernatur aut odit aut fugit, sed quia consequuntur magni dolores eos qui ratione voluptatem sequi nesciunt. Neque porro quisquam est, qui dolorem ipsum quia dolor sit amet.</p>
+      <p class="understanding-copy">Ut enim ad minima veniam, quis nostrum exercitationem ullam corporis suscipit laboriosam, nisi ut aliquid ex ea commodi consequatur. Quis autem vel eum iure reprehenderit qui in ea voluptate velit esse quam nihil molestiae consequatur.</p>
+    </section>
+    <section class="major-section" aria-labelledby="get-data-title">
+      <h2 id="get-data-title">Get the data</h2>
+      <div class="download-actions">
+        <button class="major-download-button" type="button" disabled aria-describedby="vital-download-note">
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"></path><path d="m7 10 5 5 5-5"></path><path d="M5 20h14"></path></svg>
+          This indicator
+        </button>
+        <button class="major-download-button" type="button" disabled aria-describedby="vital-download-note">
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"></path><path d="m7 10 5 5 5-5"></path><path d="M5 20h14"></path></svg>
+          Vital Statistics Public Use Microdata
+        </button>
+      </div>
+      <p class="note" id="vital-download-note">Downloads will be available when data files are connected.</p>
+    </section>
+    <section class="major-section" id="related-indicators" aria-labelledby="related-indicators-title">
+      <h2 id="related-indicators-title">Related indicators from this survey</h2>
+      <div class="related-data">
+        <article class="related-item"><h3>Births</h3></article>
+        <article class="related-item"><h3>Low birth weight</h3></article>
+        <article class="related-item"><h3>Preterm</h3></article>
+        <article class="related-item"><h3>Infant mortality</h3></article>
+        <article class="related-item"><h3>Neonatal mortality</h3></article>
+        <article class="related-item"><h3>Premature mortality</h3></article>
+      </div>
+    </section>
+    <section class="major-section related-topics-section" aria-labelledby="related-topics-title">
+      <h2 id="related-topics-title">Related topics across this website</h2>
+      <div class="related-data">
+        <article class="related-item"><h3>Births</h3></article>
+        <article class="related-item"><h3>Infant mortality</h3></article>
+        <article class="related-item"><h3>Deaths</h3></article>
+      </div>
+    </section>
+  </main>
+</div>
+<dialog class="modal-dialog" id="causes-dialog" aria-labelledby="causes-dialog-title">
+  <div class="dialog-header">
+    <h2 id="causes-dialog-title">Leading causes of death</h2>
+    <button class="dialog-close" type="button" aria-label="Close dialog">&times;</button>
+  </div>
+  <div class="dialog-body">
+    <p>Cause-of-death ranking details will be added here.</p>
+    <p class="note">Illustrative placeholder content.</p>
+  </div>
+</dialog>
+<dialog class="modal-dialog" id="display-help-dialog" aria-labelledby="display-help-title">
+  <div class="dialog-header">
+    <h2 id="display-help-title">About this display</h2>
+    <button class="dialog-close" type="button" aria-label="Close dialog">&times;</button>
+  </div>
+  <div class="dialog-body" id="display-help-copy"></div>
+</dialog>
+
+<script>
+const indicators={
+  births:[
+    {name:"Births"},
+    {name:"Exclusive breast feeding",group:"Birth characteristics",indented:true},
+    {name:"First live birth",group:"Birth characteristics",indented:true},
+    {name:"Foreign born mother",group:"Birth characteristics",indented:true},
+    {name:"Late or no prenatal care",group:"Birth characteristics",indented:true},
+    {name:"Low birth weight",group:"Birth characteristics",indented:true},
+    {name:"Mother not married",group:"Birth characteristics",indented:true},
+    {name:"Mothers ancestry Hispanic",group:"Birth characteristics",indented:true},
+    {name:"On Medicaid",group:"Birth characteristics",indented:true},
+    {name:"Prepregnancy obesity",group:"Birth characteristics",indented:true},
+    {name:"Preterm",group:"Birth characteristics",indented:true}
+  ],
+  "infant-mortality":[
+    {name:"Infant mortality"},
+    {name:"Neonatal mortality"},
+    {name:"Post-neonatal mortality"}
+  ],
+  deaths:[
+    {name:"Overall mortality"},
+    {name:"Premature mortality"},
+    ...[
+    "Tuberculosis",
+    "Septicemia",
+    "Viral hepatitis",
+    "HIV",
+    "Malignant neoplasms (cancer)",
+    "Cancer of the stomach",
+    "Cancer of the colon, rectum, and anus",
+    "Cancer of the liver and intrahepatic bile ducts",
+    "Cancer of the pancreas",
+    "Cancer of the trachea, bronchus, and lungs",
+    "Cancer of the breast (female)",
+    "Cancer of the cervix uteri (female)",
+    "Cancer of the ovary (female)",
+    "Cancer of the prostate (male)",
+    "Cancer of the bladder",
+    "Non-Hodgkin lymphoma",
+    "Leukemia",
+    "In situ or benign/uncertain neoplasms",
+    "Anemias",
+    "Diabetes mellitus",
+    "Mental and behavioral disorders due to use of alcohol",
+    "Mental and behavioral disorders due to use of or accidental poisoning by psychoactive substances (excluding alcohol)",
+    "Meningitis",
+    "Parkinson's disease",
+    "Alzheimer's disease",
+    "Diseases of heart",
+    "Hypertensive heart disease",
+    "Chronic ischemic heart disease",
+    "Acute myocardial infarction (heart attack)",
+    "Cardiomyopathy",
+    "Heart failure",
+    "Essential hypertension and renal diseases",
+    "Cerebrovascular disease (stroke)",
+    "Atherosclerosis",
+    "Aortic aneurysm and dissection",
+    "Influenza (flu) and pneumonia",
+    "Chronic lower respiratory diseases",
+    "Asthma",
+    "Pneumonitis due to solids and liquids",
+    "Peptic ulcer",
+    "Chronic liver disease and cirrhosis",
+    "Alcoholic liver disease",
+    "Cholelithiasis and disorders of gallbladder",
+    "Nephritis, nephrotic syndrome and nephrosis",
+    "Renal failure",
+    "Pregnancy, childbirth, and the puerperium",
+    "Maternal causes",
+    "Certain conditions originating in the prenatal period",
+    "Congenital malformations, deformations, and chromosomal abnormalities",
+    "Accidents",
+    "Motor vehicle accidents",
+    "Accidental falls",
+    "Intentional self-harm (suicide)",
+    "Assault (homicide)",
+    "Legal intervention",
+    "Complications of medical and surgical care",
+    "All censored causes",
+    "Injury by firearms",
+    "All other causes",
+    "COVID-19"
+    ].map(name=>({name,group:"Deaths due to:",indented:true}))
+  ]
+};
+
+const topic=document.getElementById("topic");
+const indicator=document.getElementById("indicator");
+const topicLabels={births:"Births","infant-mortality":"Infant Mortality",deaths:"Deaths"};
+const topicKeys=Object.keys(topicLabels);
+const groupCategories=[
+  ["Borough",["Bronx","Brooklyn","Manhattan","Queens","Staten Island"]],
+  ["Sex",["Male","Female"]],
+  ["Age group",["18-24","25-44","45-64","65+"]],
+  ["Race/ethnicity",["White","Black","Latino","Asian/Pacific Islander","Other"]]
+];
+const groupMenu=document.getElementById("group-menu");
+const groupSearch=document.getElementById("group-search");
+const groupOptions=document.getElementById("group-options");
+const selectedGroup=document.getElementById("selected-group");
+let activeGroup="All New Yorkers";
+let activeGroupType=null;
+let selectedTopic="births";
+let selectedIndicatorIndex=0;
+const pageTitle=document.getElementById("page-title");
+const groupSubtitle=document.getElementById("group-subtitle");
+const understandingIndicator=document.getElementById("understanding-indicator");
+const leadingCauses=document.getElementById("leading-causes");
+const causeRank=document.getElementById("cause-rank");
+const causesDialog=document.getElementById("causes-dialog");
+const displayHelpDialog=document.getElementById("display-help-dialog");
+const displayHelpTitle=document.getElementById("display-help-title");
+const displayHelpCopy=document.getElementById("display-help-copy");
+
+function addGroupOption(container,value,groupType=null){
+  const option=document.createElement("button");
+  option.className="group-option";
+  option.type="button";
+  option.setAttribute("role","option");
+  option.setAttribute("aria-selected",String(value===activeGroup));
+  option.dataset.value=value;
+  if(groupType)option.dataset.groupType=groupType;
+  option.textContent=value;
+  container.append(option);
+}
+
+function updateGroupSubtitle(){
+  let before="For ";
+  let selected=activeGroup;
+  let after=" New York City residents.";
+  if(!activeGroupType){
+    before="For ";
+    selected="all";
+    after=" New York City residents.";
+  }else if(activeGroupType==="Age group"){
+    before="For New York City residents ages ";
+    after=".";
+  }else if(activeGroupType==="Borough"){
+    if(activeGroup==="Bronx"){
+      before="For residents of the ";
+      after=".";
+    }else{
+      before="For ";
+      after=" residents.";
+    }
+  }else if(activeGroupType==="Race/ethnicity"){
+    if(activeGroup==="Other"){
+      before="For New York City residents who identify with ";
+      selected="another race or ethnicity";
+      after=".";
+    }else{
+      before="For New York City residents who identify as ";
+      after=".";
+    }
+  }else if(activeGroupType==="Sex"){
+    selected=activeGroup.toLowerCase();
+  }
+  const emphasized=document.createElement("strong");
+  emphasized.textContent=selected;
+  groupSubtitle.replaceChildren(document.createTextNode(before),emphasized,document.createTextNode(after));
+}
+
+function renderGroupOptions(){
+  const query=groupSearch.value.trim().toLocaleLowerCase();
+  groupOptions.replaceChildren();
+  addGroupOption(groupOptions,"All New Yorkers");
+  groupCategories.forEach(([heading,values])=>{
+    const matches=values.filter(value=>value.toLocaleLowerCase().includes(query));
+    if(!matches.length)return;
+    const group=document.createElement("div");
+    group.setAttribute("role","group");
+    group.setAttribute("aria-label",heading);
+    const title=document.createElement("h3");
+    title.textContent=heading;
+    group.append(title);
+    matches.forEach(value=>addGroupOption(group,value,heading));
+    groupOptions.append(group);
+  });
+}
+
+groupSearch.addEventListener("input",renderGroupOptions);
+groupOptions.addEventListener("click",event=>{
+  const option=event.target.closest(".group-option");
+  if(!option)return;
+  activeGroup=option.dataset.value;
+  activeGroupType=option.dataset.groupType||null;
+  selectedGroup.textContent=activeGroup;
+  updateGroupSubtitle();
+  groupMenu.open=false;
+  groupSearch.value="";
+  renderGroupOptions();
+  groupMenu.querySelector("summary").focus();
+});
+renderGroupOptions();
+const mapColors=["#eff3ff","#c6dbef","#9ecae1","#6baed6","#3182bd","#08519c"];
+const trendYears=Array.from({length:10},(_,index)=>2017+index);
+const infantMortalityTrend=[
+  {indicator:"Infant mortality",name:"All infant mortality",color:"#1769aa",values:[4.3,3.9,4.2,3.9,4.0,4.3]},
+  {indicator:"Neonatal mortality",name:"Neonatal",color:"#d97706",values:[2.9,2.4,2.8,2.4,2.5,2.6]},
+  {indicator:"Post-neonatal mortality",name:"Post-neonatal",color:"#7a5195",values:[1.3,1.5,1.4,1.4,1.6,1.7]}
+];
+const boroughs=["Bronx","Brooklyn","Manhattan","Queens","Staten Island"];
+const boroughFactors={
+  Bronx:{count:.18,rate:1.16},
+  Brooklyn:{count:.28,rate:1.08},
+  Manhattan:{count:.17,rate:.92},
+  Queens:{count:.28,rate:.96},
+  "Staten Island":{count:.09,rate:.84}
+};
+const uhfGeoJsonUrl="https://raw.githubusercontent.com/nycehs/NYC_geography/master/UHF42.geo.json";
+let map=null;
+let uhfLayer=null;
+let uhfFeatures=[];
+let activeGeocode=null;
+let activeSource=null;
+let minMapValue=0;
+let maxMapValue=1;
+const mapValues=new Map();
+const overviewData={
+  births:{count:"12,345",rate:"12.3 per 1,000"},
+  "infant-mortality":{count:"123",rate:"4.5 per 1,000"},
+  deaths:{count:"12,345",rate:"123.4 per 100,000",ageAdjustedRate:"98.7 per 100,000"}
+};
+
+function addLegendItem(label,className,color){
+  const item=document.createElement("span");
+  const swatch=document.createElement("i");
+  swatch.className=className;
+  swatch.style.setProperty("--c",color);
+  item.append(swatch,document.createTextNode(label));
+  trendLegend.append(item);
+}
+
+function getTrendData(){
+  const demographic=timeShowBy.value==="Borough"?timeBorough.value:null;
+  const indicatorSeed=(topicKeys.indexOf(selectedTopic)+1)*7+selectedIndicatorIndex*3;
+  const overall=trendYears.map((_,index)=>42+indicatorSeed*1.6+index*.48+Math.sin((index+indicatorSeed)*.68)*2.1);
+  const group=demographic?overall.map((value,index)=>{
+    const boroughIndex=boroughs.indexOf(demographic);
+    const direction=boroughIndex*.55;
+    return value+Math.sin(index*.92+indicatorSeed+direction)*4.5+(index-4.5)*(boroughIndex%2===0?.32:-.24);
+  }):null;
+  return{demographic,overall,group};
+}
+
+function renderTrend(){
+  const{demographic,overall,group}=getTrendData();
+  const allValues=group?[...overall,...group]:overall;
+  const min=Math.floor((Math.min(...allValues)-4)/5)*5;
+  const max=Math.ceil((Math.max(...allValues)+4)/5)*5;
+  const width=800,height=360,margin={left:58,right:24,top:24,bottom:42};
+  const plotWidth=width-margin.left-margin.right,plotHeight=height-margin.top-margin.bottom;
+  const x=index=>margin.left+plotWidth*index/(trendYears.length-1);
+  const y=value=>margin.top+plotHeight-(value-min)/(max-min)*plotHeight;
+  const step=max-min>30?10:5;
+  let svg="";
+  for(let tick=Math.ceil(min/step)*step;tick<=max;tick+=step){
+    svg+=`<line x1="${margin.left}" x2="${width-margin.right}" y1="${y(tick)}" y2="${y(tick)}" stroke="#d9dde1"/>`;
+    svg+=`<text x="${margin.left-10}" y="${y(tick)+4}" text-anchor="end" fill="#606a73" font-size="12">${tick}</text>`;
+  }
+  trendYears.forEach((year,index)=>{
+    svg+=`<text x="${x(index)}" y="${height-12}" text-anchor="middle" fill="#606a73" font-size="12">${year}</text>`;
+  });
+  if(group){
+    const polygon=(points,above)=>`<polygon points="${points.map(point=>`${point[0]},${point[1]}`).join(" ")}" fill="${above?"#b8e3d2":"#f5c2ba"}" fill-opacity=".72"/>`;
+    for(let index=0;index<trendYears.length-1;index++){
+      const overallStart=[x(index),y(overall[index])],overallEnd=[x(index+1),y(overall[index+1])];
+      const groupStart=[x(index),y(group[index])],groupEnd=[x(index+1),y(group[index+1])];
+      const startDiff=group[index]-overall[index],endDiff=group[index+1]-overall[index+1];
+      if(startDiff*endDiff<0){
+        const fraction=startDiff/(startDiff-endDiff);
+        const crossing=[x(index)+(x(index+1)-x(index))*fraction,y(overall[index]+(overall[index+1]-overall[index])*fraction)];
+        svg+=polygon([overallStart,crossing,crossing,groupStart],startDiff>0);
+        svg+=polygon([crossing,overallEnd,groupEnd,crossing],endDiff>0);
+      }else{
+        svg+=polygon([overallStart,overallEnd,groupEnd,groupStart],startDiff>=0);
+      }
+    }
+  }
+  const points=series=>series.map((value,index)=>`${x(index)},${y(value)}`).join(" ");
+  svg+=`<polyline points="${points(overall)}" fill="none" stroke="#1769aa" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`;
+  if(group)svg+=`<polyline points="${points(group)}" fill="none" stroke="#d97706" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`;
+  overall.forEach((value,index)=>{
+    svg+=`<circle cx="${x(index)}" cy="${y(value)}" r="3.5" fill="#1769aa"><title>${trendYears[index]} overall: ${value.toFixed(1)} (mock)</title></circle>`;
+    if(group)svg+=`<circle cx="${x(index)}" cy="${y(group[index])}" r="3.5" fill="#d97706"><title>${trendYears[index]} ${demographic}: ${group[index].toFixed(1)} (mock)</title></circle>`;
+  });
+  trendTitle.textContent=`${indicators[selectedTopic][selectedIndicatorIndex].name} · mock trend, 2017–2026`;
+  trendLegend.replaceChildren();
+  addLegendItem("Overall","legend-line","#1769aa");
+  if(group){
+    addLegendItem(demographic,"legend-line","#d97706");
+    addLegendItem(`${demographic} higher than overall`,"legend-fill","#b8e3d2");
+    addLegendItem(`${demographic} lower than overall`,"legend-fill","#f5c2ba");
+  }
+  trendChart.innerHTML=`<svg viewBox="0 0 ${width} ${height}" role="img" aria-label="Mock trend over ten years${group?` for overall and ${demographic}`:" for overall"}">${svg}</svg>`;
+}
+
+function seededRandom(seed){
+  let state=seed>>>0;
+  return()=>{
+    state=(Math.imul(state,1664525)+1013904223)>>>0;
+    return state/4294967296;
+  };
+}
+
+function normalRandom(random){
+  return Math.sqrt(-2*Math.log(Math.max(random(),Number.EPSILON)))*Math.cos(2*Math.PI*random());
+}
+
+function getOverviewRows(){
+  const data=overviewData[selectedTopic];
+  const rows=[{label:"Citywide",...data}];
+  if(overviewShowBy.value==="Borough"){
+    const borough=overviewBorough.value;
+    const factor=boroughFactors[borough];
+    const rate=Number.parseFloat(data.rate);
+    const rateUnit=data.rate.replace(/^[\d.]+\s*/,"");
+    const count=Math.round(Number(data.count.replace(/,/g,""))*factor.count).toLocaleString("en-US");
+    rows.push({label:`${borough} (borough)`,count,rate:`${(rate*factor.rate).toFixed(1)} ${rateUnit}`});
+  }
+  return rows;
+}
+
+function renderOverviewPlot(){
+  const rows=getOverviewRows();
+  const means=rows.map(row=>Number.parseFloat(row.rate));
+  const maxMean=Math.max(...means);
+  const spread=Math.max(maxMean*.18,.2);
+  const min=Math.max(0,Math.min(...means)-spread*3);
+  const max=Math.max(...means)+spread*3;
+  const width=840,height=rows.length*88+64,margin={left:58,right:24,top:18,bottom:40};
+  const plotWidth=width-margin.left-margin.right;
+  const x=value=>margin.left+(value-min)/(max-min)*plotWidth;
+  const plotTop=margin.top,plotBottom=height-margin.bottom;
+  const ticks=5;
+  let svg="";
+  for(let index=0;index<=ticks;index++){
+    const value=min+(max-min)*index/ticks;
+    const position=x(value);
+    svg+=`<line x1="${position}" x2="${position}" y1="${plotTop}" y2="${plotBottom}" stroke="#d9dde1"/>`;
+    svg+=`<text x="${position}" y="${height-12}" text-anchor="middle" fill="#606a73" font-size="12">${value.toFixed(1)}</text>`;
+  }
+  rows.forEach((row,rowIndex)=>{
+    const center=plotTop+34+rowIndex*88;
+    const label=overviewRowLabels.querySelector(`[data-row-index="${rowIndex}"]`);
+    label.dataset.center=String(center);
+    const color=rowIndex===0?"#1769aa":"#d97706";
+    const mean=Number.parseFloat(row.rate);
+    const random=seededRandom((topicKeys.indexOf(selectedTopic)+1)*101+(selectedIndicatorIndex+1)*17+rowIndex*29);
+    for(let index=0;index<200;index++){
+      const sample=Math.max(min,Math.min(max,mean+normalRandom(random)*spread*.72));
+      const jitter=(random()-.5)*24;
+      svg+=`<circle cx="${x(sample)}" cy="${center+jitter}" r="2.3" fill="${color}" fill-opacity=".52"/>`;
+    }
+    const tooltip=`${row.label} average: Rate ${row.rate}; Count ${row.count} (mock data)`;
+    svg+=`<rect x="${x(mean)-7}" y="${center-24}" width="14" height="48" fill="transparent" pointer-events="all" tabindex="0" role="graphics-symbol" aria-label="${tooltip}" title="${tooltip}" data-average-tick="true"><title>${tooltip}</title></rect>`;
+    svg+=`<line x1="${x(mean)}" x2="${x(mean)}" y1="${center-24}" y2="${center+24}" stroke="${color}" stroke-width="3" pointer-events="none"/>`;
+    svg+=`<text x="${x(mean)}" y="${center-29}" text-anchor="middle" fill="${color}" font-size="12" font-weight="700">${row.rate}</text>`;
+  });
+  svg+=`<text x="${margin.left+plotWidth/2}" y="${height-1}" text-anchor="middle" fill="#606a73" font-size="12">Rate (mock)</text>`;
+  overviewPlot.innerHTML=`<svg viewBox="0 0 ${width} ${height}" role="img" aria-label="Jitter plot of mock rate observations and average tick marks">${svg}</svg>`;
+  syncOverviewRowLabels();
+}
+
+function renderInfantMortalitySummary(selectedIndicator){
+  const width=240,height=110,plot={left:30,right:234,top:8,bottom:86};
+  const min=1,max=4.5;
+  const x=index=>plot.left+(plot.right-plot.left)*index/(infantMortalityTrend[0].values.length-1);
+  const y=value=>plot.bottom-(value-min)/(max-min)*(plot.bottom-plot.top);
+  const cards=infantMortalityTrend.map(series=>{
+    const active=series.indicator===selectedIndicator;
+    const points=series.values.map((value,index)=>`${x(index)},${y(value)}`).join(" ");
+    const values=series.values.map(value=>value.toFixed(1));
+    let svg=`<svg viewBox="0 0 ${width} ${height}" role="img" aria-label="${series.name} trend per 1,000 live births">`;
+    for(const tick of [2,4]){
+      const position=y(tick);
+      svg+=`<line x1="${plot.left}" x2="${plot.right}" y1="${position}" y2="${position}" stroke="#d9dde1"/>`;
+      svg+=`<text x="${plot.left-6}" y="${position+3}" text-anchor="end" fill="#606a73" font-size="9">${tick}</text>`;
+    }
+    svg+=`<polyline points="${points}" fill="none" stroke="${series.color}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><title>${series.name}: ${values.join(", ")}</title></polyline>`;
+    series.values.forEach((value,index)=>{
+      svg+=`<circle cx="${x(index)}" cy="${y(value)}" r="2.6" fill="${series.color}"><title>${series.name}: ${value.toFixed(1)} per 1,000 live births</title></circle>`;
+    });
+    svg+="</svg>";
+    return `<article class="infant-trend-card${active?" is-selected":""}"${active?' aria-current="true"':""}><h3>${series.name}</h3>${svg}</article>`;
+  }).join("");
+  infantSummaryChart.innerHTML=`<div class="infant-trend-grid">${cards}</div><p class="note infant-trend-unit">Per 1,000 live births</p>`;
+}
+
+function syncOverviewRowLabels(){
+  const svg=overviewPlot.querySelector("svg");
+  if(!svg)return;
+  const height=svg.getBoundingClientRect().height;
+  const scale=height/svg.viewBox.baseVal.height;
+  overviewRowLabels.style.height=`${height}px`;
+  overviewRowLabels.querySelectorAll("[data-center]").forEach(label=>{
+    label.style.top=`${Number(label.dataset.center)*scale}px`;
+  });
+}
+
+window.addEventListener("resize",syncOverviewRowLabels);
+
+function geocodeOf(feature){
+  return String(feature.properties?.GEOCODE??feature.id??"");
+}
+
+function geonameOf(feature){
+  return feature.properties?.GEONAME||`UHF ${geocodeOf(feature)}`;
+}
+
+function mockUhfValue(feature){
+  const code=Number(geocodeOf(feature));
+  const seed=(topicKeys.indexOf(selectedTopic)+1)*29+(selectedIndicatorIndex+1)*17;
+  return 10+((code*37+seed*19)%890)/10;
+}
+
+function styleUhf(feature){
+  const code=geocodeOf(feature),value=mapValues.get(code)??minMapValue;
+  const range=maxMapValue-minMapValue||1;
+  const bucket=Math.min(mapColors.length-1,Math.floor((value-minMapValue)/range*mapColors.length));
+  const active=code===activeGeocode;
+  return{fillColor:mapColors[bucket],fillOpacity:.9,color:active?"#20252b":"#fff",weight:active?3:1};
+}
+
+function setActiveUhf(code,source){
+  activeGeocode=code;
+  activeSource=source;
+  barList.querySelectorAll(".bar-row").forEach(row=>{
+    const active=row.dataset.geocode===code;
+    row.classList.toggle("is-active",active);
+    row.setAttribute("aria-pressed",String(active));
+  });
+  if(uhfLayer){
+    uhfLayer.eachLayer(layer=>{
+      const active=geocodeOf(layer.feature)===code;
+      const element=layer.getElement();
+      if(element){
+        element.classList.toggle("is-active",active);
+        element.setAttribute("aria-pressed",String(active));
+      }
+    });
+    uhfLayer.setStyle(styleUhf);
+  }
+}
+
+function clearActiveUhf(source){
+  if(activeSource===source)setActiveUhf(null,null);
+}
+
+function renderNeighborhood(){
+  const selected=indicators[selectedTopic][selectedIndicatorIndex];
+  barIndicator.textContent=selected.name;
+  if(!uhfFeatures.length)return;
+  setActiveUhf(null,null);
+  const records=uhfFeatures.map(feature=>({feature,code:geocodeOf(feature),name:geonameOf(feature),value:mockUhfValue(feature)}));
+  minMapValue=Math.min(...records.map(record=>record.value));
+  maxMapValue=Math.max(...records.map(record=>record.value));
+  mapValues.clear();
+  records.forEach(record=>mapValues.set(record.code,record.value));
+  document.getElementById("map-min").textContent=minMapValue.toFixed(1);
+  document.getElementById("map-max").textContent=maxMapValue.toFixed(1);
+  barList.replaceChildren(...records.sort((a,b)=>a.value-b.value).map(record=>{
+    const row=document.createElement("button");
+    row.className="bar-row";
+    row.type="button";
+    row.dataset.geocode=record.code;
+    row.setAttribute("aria-pressed",String(record.code===activeGeocode));
+    row.setAttribute("aria-label",`${record.name}: ${record.value.toFixed(1)} mock value`);
+    row.title=`${record.name}: ${record.value.toFixed(1)} (mock)`;
+    const track=document.createElement("span");
+    track.className="bar-track";
+    const fill=document.createElement("span");
+    fill.className="bar-fill";
+    fill.style.width=`${20+80*(record.value-minMapValue)/(maxMapValue-minMapValue||1)}%`;
+    track.append(fill);
+    const value=document.createElement("span");
+    value.className="bar-value";
+    value.textContent=record.value.toFixed(1);
+    row.append(track,value);
+    row.addEventListener("pointerenter",()=>setActiveUhf(record.code,row));
+    row.addEventListener("pointerleave",()=>clearActiveUhf(row));
+    row.addEventListener("focus",()=>setActiveUhf(record.code,row));
+    row.addEventListener("blur",()=>clearActiveUhf(row));
+    return row;
+  }));
+  if(uhfLayer){
+    uhfLayer.eachLayer(layer=>{
+      const code=geocodeOf(layer.feature);
+      const tooltip=document.createElement("span");
+      tooltip.textContent=`${geonameOf(layer.feature)}: ${mapValues.get(code).toFixed(1)} (mock)`;
+      layer.unbindTooltip();
+      layer.bindTooltip(tooltip,{sticky:true});
+    });
+    uhfLayer.setStyle(styleUhf);
+  }
+}
+
+function initUhfMap(){
+  if(typeof L==="undefined"){
+    mapError.textContent="Leaflet did not load. Check your internet connection and reload.";
+    mapError.hidden=false;
+    return;
+  }
+  map=L.map("map",{attributionControl:false,scrollWheelZoom:false}).setView([40.71,-73.92],10);
+  fetch(uhfGeoJsonUrl).then(response=>{
+    if(!response.ok)throw new Error(`UHF42 request failed: ${response.status}`);
+    return response.json();
+  }).then(data=>{
+    if(!Array.isArray(data.features))throw new Error("UHF42 GeoJSON has no feature collection.");
+    uhfFeatures=data.features.filter(feature=>Number(geocodeOf(feature))>0);
+    if(uhfFeatures.length!==42)throw new Error(`Expected 42 UHF neighborhoods, received ${uhfFeatures.length}.`);
+    uhfLayer=L.geoJSON({...data,features:uhfFeatures},{
+      style:styleUhf,
+      onEachFeature:(feature,layer)=>{
+        const code=geocodeOf(feature);
+        layer.on("mouseover",()=>setActiveUhf(code,layer));
+        layer.on("mouseout",()=>clearActiveUhf(layer));
+        layer.on("focus",()=>setActiveUhf(code,layer));
+        layer.on("blur",()=>clearActiveUhf(layer));
+      }
+    }).addTo(map);
+    uhfLayer.eachLayer(layer=>{
+      const element=layer.getElement();
+      if(element){
+        element.dataset.geocode=geocodeOf(layer.feature);
+        element.setAttribute("aria-label",geonameOf(layer.feature));
+      }
+    });
+    if(map.getSize().x&&map.getSize().y)map.fitBounds(uhfLayer.getBounds(),{padding:[12,12]});
+    renderNeighborhood();
+  }).catch(error=>{
+    console.error("Unable to load NYC UHF42 geography.",error);
+    mapError.textContent="Unable to load NYC UHF42 geography. Check your internet connection and reload.";
+    mapError.hidden=false;
+  });
+}
+
+function updateIndicators(){
+  const options=indicators[selectedTopic];
+  const groups=[];
+  let activeGroup=null;
+  let activeGroupName=null;
+  options.forEach((item,index)=>{
+    if(!activeGroup||item.group!==activeGroupName){
+      activeGroup=document.createElement("div");
+      activeGroup.className="indicator-group";
+      if(item.group){
+        activeGroup.setAttribute("role","group");
+        activeGroup.setAttribute("aria-label",item.group);
+        const heading=document.createElement("div");
+        heading.className="indicator-group-title";
+        heading.textContent=item.group;
+        activeGroup.append(heading);
+      }
+      if(item.indented)activeGroup.classList.add("indicator-group-indented");
+      groups.push(activeGroup);
+      activeGroupName=item.group;
+    }
+    const option=document.createElement("button");
+    option.className="indicator-option";
+    option.type="button";
+    option.dataset.indicatorIndex=String(index);
+    option.setAttribute("aria-pressed",String(index===selectedIndicatorIndex));
+    option.textContent=item.name;
+    activeGroup.append(option);
+  });
+  indicator.replaceChildren(...groups);
+  indicator.scrollTop=0;
+  updateTitle();
+}
+
+function updateTitle(){
+  const selected=indicators[selectedTopic][selectedIndicatorIndex];
+  pageTitle.textContent=selected.name;
+  understandingIndicator.textContent=selected.name;
+  const isOverallMortality=selectedTopic==="deaths"&&selected.name==="Overall mortality";
+  const isPrematureMortality=selectedTopic==="deaths"&&selected.name==="Premature mortality";
+  const isMortalitySummary=isOverallMortality||isPrematureMortality;
+  const isDeathCause=selectedTopic==="deaths"&&selected.group==="Deaths due to:";
+  leadingCauses.hidden=!isMortalitySummary;
+  causeRank.hidden=!isDeathCause;
+}
+
+topic.addEventListener("click",event=>{
+  const button=event.target.closest("[data-topic]");
+  if(!button)return;
+  selectedTopic=button.dataset.topic;
+  selectedIndicatorIndex=0;
+  topic.querySelectorAll(".topic-pill").forEach(pill=>{
+    pill.setAttribute("aria-pressed",String(pill.dataset.topic===selectedTopic));
+  });
+  updateIndicators();
+});
+indicator.addEventListener("click",event=>{
+  const option=event.target.closest("[data-indicator-index]");
+  if(!option)return;
+  selectedIndicatorIndex=Number(option.dataset.indicatorIndex);
+  indicator.querySelectorAll(".indicator-option").forEach((button,index)=>{
+    button.setAttribute("aria-pressed",String(index===selectedIndicatorIndex));
+  });
+  updateTitle();
+});
+updateIndicators();
+
+document.querySelectorAll(".causes-link").forEach(link=>{
+  link.addEventListener("click",event=>{
+    event.preventDefault();
+    causesDialog.showModal();
+  });
+});
+document.querySelectorAll(".dialog-close").forEach(button=>{
+  button.addEventListener("click",()=>button.closest("dialog").close());
+});
+causesDialog.addEventListener("click",event=>{
+  if(event.target===causesDialog)causesDialog.close();
+});
+displayHelpDialog.addEventListener("click",event=>{
+  if(event.target===displayHelpDialog)displayHelpDialog.close();
+});
+
+const displayHelp={
+  overview:{
+    title:"About the overview",
+    paragraphs:[
+      "This section will provide information to help interpret the indicator overview."
+    ]
+  },
+  time:{
+    title:"About the over-time chart",
+    paragraphs:[
+      "This section will provide information to help interpret changes in the indicator over time."
+    ]
+  },
+  neighborhood:{
+    title:"About the neighborhood displays",
+    paragraphs:[
+      "This section will provide information to help interpret neighborhood-level data."
+    ]
+  },
+  "leading-causes":{
+    title:"About leading causes",
+    paragraphs:[
+      "This section will provide information to help interpret the leading causes of mortality."
+    ]
+  }
+};
+
+document.addEventListener("click",event=>{
+  const downloadOption=event.target.closest(".download-option");
+  if(downloadOption){
+    downloadOption.closest(".download-menu").open=false;
+    return;
+  }
+  if(!event.target.closest(".download-menu")){
+    document.querySelectorAll(".download-menu[open]").forEach(menu=>menu.open=false);
+  }
+  const helpButton=event.target.closest("[data-card-help]");
+  if(helpButton){
+    const content=displayHelp[helpButton.dataset.cardHelp];
+    if(!content)throw new Error(`Unknown display help: ${helpButton.dataset.cardHelp}`);
+    displayHelpTitle.textContent=content.title;
+    displayHelpCopy.replaceChildren(...content.paragraphs.map(text=>{
+      const paragraph=document.createElement("p");
+      paragraph.textContent=text;
+      return paragraph;
+    }));
+    displayHelpDialog.showModal();
+  }
+});
+</script>
+</body>
+</html>
