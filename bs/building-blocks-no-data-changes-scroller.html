@@ -134,6 +134,13 @@
     .group-subtitle strong { color: var(--ink); font-weight: 700; }
     .content-section { margin-top: 32px; padding-top: 14px; border-top: 1px solid var(--line); }
     .content-section h2 { margin: 0 0 12px; color: var(--muted); font-size: 14px; font-weight: 600; }
+    .overview-description { max-width: 900px; margin: 0 0 18px; color: var(--ink); font-size: clamp(22px, 2.4vw, 28px); font-weight: 600; line-height: 1.35; }
+    .inline-answer-wrap { position: relative; display: inline-block; vertical-align: baseline; }
+    select.inline-answer { width: auto; min-width: 88px; min-height: 0; margin: 0 2px; padding: 0 19px 2px 2px; border: 0; border-bottom: 1px solid currentColor; border-radius: 0; background: transparent; color: inherit; font: inherit; line-height: 1.2; appearance: none; cursor: pointer; }
+    .inline-answer-wrap::after { position: absolute; top: 50%; right: 4px; width: 0; height: 0; border: 4px solid transparent; border-top-color: currentColor; content: ""; pointer-events: none; transform: translateY(-20%); }
+    .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; clip-path: inset(50%); }
+    .compare-factor-controls { display: flex; gap: 12px; margin-bottom: 16px; }
+    .compare-factor-controls select { flex: 1 1 0; min-width: 0; }
     .chart-card { overflow: visible; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); }
     .chart-placeholder { min-height: 280px; border-radius: 7px 7px 0 0; background: var(--panel); }
     .chart-card-footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 58px; padding: 10px 14px; border-top: 1px solid var(--line); }
@@ -195,6 +202,7 @@
     }
     @media (max-width: 480px) {
       .related-data { grid-template-columns: 1fr; }
+      .compare-factor-controls { flex-direction: column; }
     }
     @media (prefers-reduced-motion: reduce) {
       html { scroll-behavior: auto; }
@@ -270,6 +278,18 @@
       <p class="question"><strong>Survey question:</strong> <span id="qtext">Would you say that your health is excellent, very good, good, or fair or poor?</span></p>
       <section class="content-section page-anchor" id="overview" aria-labelledby="overview-heading">
         <h2 id="overview-heading">Overview</h2>
+        <h3 class="overview-description">
+          In <span id="overviewYear">2024</span>, an estimated XX% of <span id="overviewGroup">all New York City residents</span> described their health as
+          <span class="inline-answer-wrap">
+            <label class="visually-hidden" for="overviewAnswer">Health response</label>
+            <select class="inline-answer answer-selector" id="overviewAnswer">
+              <option value="Excellent">Excellent</option>
+              <option value="Very good">Very good</option>
+              <option value="Good">Good</option>
+              <option value="Fair/Poor">Fair/Poor</option>
+            </select>
+          </span>.
+        </h3>
         <div class="chart-card">
           <div class="chart-placeholder" aria-hidden="true"></div>
           <footer class="chart-card-footer">
@@ -288,6 +308,18 @@
       </section>
       <section class="content-section" aria-labelledby="over-time-heading">
         <h2 id="over-time-heading">Over time</h2>
+        <h3 class="overview-description">
+          In <span id="timeEndYear">2024</span>, XX% described their health as
+          <span class="inline-answer-wrap">
+            <label class="visually-hidden" for="timeAnswer">Health response</label>
+            <select class="inline-answer answer-selector" id="timeAnswer">
+              <option value="Excellent">Excellent</option>
+              <option value="Very good">Very good</option>
+              <option value="Good">Good</option>
+              <option value="Fair/Poor">Fair/Poor</option>
+            </select>
+          </span>, compared to YY% in <span id="timeStartYear">2021</span>.
+        </h3>
         <div class="chart-card">
           <div class="chart-placeholder" aria-hidden="true"></div>
           <footer class="chart-card-footer">
@@ -306,6 +338,18 @@
       </section>
       <section class="content-section" aria-labelledby="neighborhood-heading">
         <h2 id="neighborhood-heading">By neighborhood</h2>
+        <h3 class="overview-description">
+          The estimated share of residents in each neighborhood who describe their health as
+          <span class="inline-answer-wrap">
+            <label class="visually-hidden" for="neighborhoodAnswer">Health response</label>
+            <select class="inline-answer answer-selector" id="neighborhoodAnswer">
+              <option value="Excellent">Excellent</option>
+              <option value="Very good">Very good</option>
+              <option value="Good">Good</option>
+              <option value="Fair/Poor">Fair/Poor</option>
+            </select>
+          </span>.
+        </h3>
         <div class="chart-card">
           <div class="chart-placeholder" aria-hidden="true"></div>
           <footer class="chart-card-footer">
@@ -324,6 +368,28 @@
       </section>
       <section class="content-section" aria-labelledby="compare-heading">
         <h2 id="compare-heading">Compare indicators</h2>
+        <h3 class="overview-description">
+          What factors correlate with a self-reported health of
+          <span class="inline-answer-wrap">
+            <label class="visually-hidden" for="compareAnswer">Health response</label>
+            <select class="inline-answer answer-selector" id="compareAnswer">
+              <option value="Excellent">Excellent</option>
+              <option value="Very good">Very good</option>
+              <option value="Good">Good</option>
+              <option value="Fair/Poor">Fair/Poor</option>
+            </select>
+          </span>?
+        </h3>
+        <div class="compare-factor-controls" aria-label="Comparison factors">
+          <label class="visually-hidden" for="compareFactorOne">First comparison factor</label>
+          <select id="compareFactorOne" disabled>
+            <option selected>Select a factor</option>
+          </select>
+          <label class="visually-hidden" for="compareFactorTwo">Second comparison factor</label>
+          <select id="compareFactorTwo" disabled>
+            <option selected>Select another factor</option>
+          </select>
+        </div>
         <div class="chart-card">
           <div class="chart-placeholder" aria-hidden="true"></div>
           <footer class="chart-card-footer">
@@ -560,6 +626,13 @@
     const groupSearch = document.getElementById("groupSearch");
     const groupOptions = document.getElementById("groupOptions");
     const selectedGroup = document.getElementById("selectedGroup");
+    const overviewGroup = document.getElementById("overviewGroup");
+    const overviewYear = document.getElementById("overviewYear");
+    const endYearSelect = document.getElementById("endYear");
+    const startYearSelect = document.getElementById("startYear");
+    const timeEndYear = document.getElementById("timeEndYear");
+    const timeStartYear = document.getElementById("timeStartYear");
+    const answerSelectors = document.querySelectorAll(".answer-selector");
     let activeGroup = "All New Yorkers";
     let activeGroupType = null;
 
@@ -624,6 +697,14 @@
       const emphasized = document.createElement("strong");
       emphasized.textContent = selected;
       subtitle.replaceChildren(document.createTextNode(before), emphasized, document.createTextNode(after));
+      overviewGroup.textContent = `${before}${selected}${after}`.replace(/^For /, "").replace(/\.$/, "");
+      updateYears();
+    }
+
+    function updateYears() {
+      overviewYear.textContent = endYearSelect.value;
+      timeEndYear.textContent = endYearSelect.value;
+      timeStartYear.textContent = startYearSelect.value;
     }
 
     function addOption(container, value, groupType = null) {
@@ -669,9 +750,19 @@
       groupMenu.open = false;
       groupSearch.value = "";
       renderGroups();
-      updateGroupSubtitle();
       groupMenu.querySelector("summary").focus();
     });
+
+    for (const answerSelect of answerSelectors) {
+      answerSelect.addEventListener("change", () => {
+        answerSelectors.forEach(select => {
+          select.value = answerSelect.value;
+        });
+      });
+    }
+
+    startYearSelect.addEventListener("change", updateYears);
+    endYearSelect.addEventListener("change", updateYears);
 
     const interpretDialog = document.getElementById("interpretDialog");
     document.querySelectorAll(".chart-help").forEach(button => {
@@ -683,6 +774,7 @@
     });
 
     renderGroups();
+    updateGroupSubtitle();
   </script>
 </body>
 </html>
