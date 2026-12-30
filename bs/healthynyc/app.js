@@ -424,18 +424,255 @@ function createChart(setKey, chart, defaults, rows) {
   return wrap;
 }
 
+function parseTableCsv(text) {
+  const rows = [];
+  let row = [];
+  let cell = '';
+  let quoted = false;
+  const input = text.replace(/^\uFEFF/, '').trim() + '\n';
+
+  for (let i = 0; i < input.length; i++) {
+    const character = input[i];
+    if (quoted) {
+      if (character === '"' && input[i + 1] === '"') {
+        cell += '"';
+        i++;
+      } else if (character === '"') {
+        quoted = false;
+      } else {
+        cell += character;
+      }
+    } else if (character === '"') {
+      quoted = true;
+    } else if (character === ',') {
+      row.push(cell.trim());
+      cell = '';
+    } else if (character === '\n') {
+      row.push(cell.trim());
+      rows.push(row);
+      row = [];
+      cell = '';
+    } else if (character !== '\r') {
+      cell += character;
+    }
+  }
+  return rows.filter((r) => r.some((value) => value !== ''));
+}
+
+function createSparkline(name, years, rawValues) {
+  const values = rawValues.map((value) => value === '' ? null : toNumber(value));
+  const present = values.filter(Number.isFinite);
+  if (!present.length) {
+    const empty = document.createElement('span');
+    empty.className = 'spk-empty';
+    empty.setAttribute('aria-hidden', 'true');
+    return empty;
+  }
+
+  const min = Math.min(...present);
+  const max = Math.max(...present);
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('viewBox', '0 0 180 36');
+  svg.setAttribute('preserveAspectRatio', 'none');
+  svg.setAttribute('role', 'img');
+  const descriptions = values.flatMap((value, i) =>
+    value === null ? [] : [`${years[i]}: ${rawValues[i]}`]
+  );
+  svg.setAttribute('aria-label', `${name}. ${descriptions.join(', ')}`);
+
+  let segments = [[]];
+  const last = values.reduce((latest, value, i) =>
+    value !== null ? i : latest, -1
+  );
+
+  const addCircle = (x, y, className, label) => {
+    const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+    circle.setAttribute('cx', String(x));
+    circle.setAttribute('cy', String(y));
+    circle.setAttribute('r', className ? '6' : '3.5');
+    if (className) circle.setAttribute('class', className);
+    if (label) {
+      const title = document.createElementNS('http://www.w3.org/2000/svg', 'title');
+      title.textContent = label;
+      circle.append(title);
+    }
+    svg.append(circle);
+  };
+
+  values.forEach((value, i) => {
+    if (value === null) {
+      segments.push([]);
+      return;
+    }
+    const x = 4 + i * 172 / Math.max(years.length - 1, 1);
+    const y = max === min ? 18 : 32 - ((value - min) / (max - min)) * 28;
+    const label = `${years[i]}: ${rawValues[i]}`;
+    segments[segments.length - 1].push(`${x},${y}`);
+    if (i === last) addCircle(x, y, '', '');
+    addCircle(x, y, 'spk-hit', label);
+  });
+
+  segments.filter((segment) => segment.length > 1).forEach((segment) => {
+    const line = document.createElementNS('http://www.w3.org/2000/svg', 'polyline');
+    line.setAttribute('points', segment.join(' '));
+    svg.prepend(line);
+  });
+  return svg;
+}
+
+function createSparklineTable(setKey, chart, csvText) {
+  const rows = parseTableCsv(csvText);
+  const header = rows.shift();
+  if (!header || header[0] !== 'Year' || header.at(-1) !== 'Goal' || header.length < 3) {
+    throw new Error('The table CSV must begin with a Year column and end with a Goal column.');
+  }
+
+  const years = header.slice(1, -1);
+  const wrap = document.createElement('div');
+  const figure = document.createElement('figure');
+  figure.className = 'chart spk-chart';
+  figure.id = `chart-${setKey}-${chart.id}`;
+  const caption = document.createElement('figcaption');
+  const title = document.createElement('strong');
+  title.className = 'chart-title';
+  title.textContent = chart.title;
+  caption.append(title);
+
+  const body = document.createElement('div');
+  body.className = 'chart-body';
+  const region = document.createElement('div');
+  region.className = 'spk';
+  const scroll = document.createElement('div');
+  scroll.className = 'spk-scroll';
+  scroll.tabIndex = 0;
+  scroll.setAttribute('role', 'region');
+  scroll.setAttribute('aria-label', chart.tableLabel || chart.title);
+
+  const table = document.createElement('table');
+  const tableCaption = document.createElement('caption');
+  tableCaption.className = 'sr-only';
+  tableCaption.textContent = chart.alt || chart.title;
+  table.append(tableCaption);
+
+  const thead = document.createElement('thead');
+  const heading = document.createElement('tr');
+  [
+    ['Measure', '', ''],
+    ['Trend', `${years[0]}–${years.at(-1)}`, 'spk-trend'],
+    ['Goal', 'based on 2021 data', 'spk-goal'],
+  ].forEach(([text, detail, className]) => {
+    const th = document.createElement('th');
+    th.scope = 'col';
+    th.textContent = text;
+    if (detail) {
+      const small = document.createElement('small');
+      small.textContent = detail;
+      th.append(small);
+    }
+    if (className) th.className = className;
+    heading.append(th);
+  });
+  thead.append(heading);
+
+  const tbody = document.createElement('tbody');
+  let grouped = false;
+  rows.forEach((row) => {
+    const name = row[0] || '';
+    if (row.length !== header.length) {
+      throw new Error(`The table CSV row "${name}" has an unexpected number of columns.`);
+    }
+    if (/:$/.test(name)) {
+      grouped = true;
+      const groupRow = document.createElement('tr');
+      groupRow.className = 'spk-group';
+      const groupHeading = document.createElement('th');
+      groupHeading.scope = 'colgroup';
+      groupHeading.colSpan = 3;
+      groupHeading.textContent = name;
+      groupRow.append(groupHeading);
+      tbody.append(groupRow);
+      return;
+    }
+
+    const rawValues = years.map((_, i) => row[i + 1] || '');
+    const tr = document.createElement('tr');
+    if (grouped) tr.className = 'spk-sub';
+
+    const measure = document.createElement('th');
+    measure.scope = 'row';
+    const subtitleMatch = name.match(/^(.*?)[\s;]*\(([^()]*)\)$/);
+    if (subtitleMatch) {
+      measure.append(document.createTextNode(subtitleMatch[1]));
+      const small = document.createElement('small');
+      small.textContent = subtitleMatch[2];
+      measure.append(small);
+    } else {
+      measure.textContent = name;
+    }
+
+    const trend = document.createElement('td');
+    trend.className = 'spk-trend';
+    trend.append(createSparkline(name, years, rawValues));
+
+    const goal = document.createElement('td');
+    goal.className = 'spk-goal';
+    goal.textContent = row.at(-1) || '—';
+    tr.append(measure, trend, goal);
+    tbody.append(tr);
+  });
+
+  table.append(thead, tbody);
+  scroll.append(table);
+  region.append(scroll);
+  body.append(region);
+  figure.append(caption, body);
+  wrap.append(figure);
+  return wrap;
+}
+
+function createDataError(message) {
+  const error = document.createElement('p');
+  error.className = 'chart-error';
+  error.setAttribute('role', 'alert');
+  error.textContent = message;
+  return error;
+}
+
 async function main() {
   const config = await (await fetch(CONFIG_URL)).json();
   const defaults = config.defaults;
-  const csv = await (await fetch(defaults.dataUrl)).text();
-  const rows = vega.read(csv, { type: 'csv' }); // all values stay strings; we parse ourselves
+  let rowsPromise;
 
   for (const el of document.querySelectorAll('[data-chart-set]')) {
     const key = el.dataset.chartSet;
     const set = config.sets[key];
     if (!set) { el.textContent = `No chart config for set "${key}".`; continue; }
     for (const c of set.charts) {
-      el.append(createChart(key, { indicator: set.indicator, ...c }, defaults, rows));
+      if (c.type === 'sparkline-table') {
+        try {
+          const response = await fetch(c.dataUrl || set.dataUrl);
+          if (!response.ok) throw new Error(`HTTP ${response.status}`);
+          el.append(createSparklineTable(key, c, await response.text()));
+        } catch (error) {
+          console.error(`Unable to load table data for "${key}":`, error);
+          el.append(createDataError('This table could not be displayed. Check that table.csv is available.'));
+        }
+        continue;
+      }
+
+      try {
+        rowsPromise ??= fetch(defaults.dataUrl)
+          .then((response) => {
+            if (!response.ok) throw new Error(`HTTP ${response.status}`);
+            return response.text();
+          })
+          .then((csv) => vega.read(csv, { type: 'csv' }));
+        const rows = await rowsPromise; // all values stay strings; we parse ourselves
+        el.append(createChart(key, { indicator: set.indicator, ...c }, defaults, rows));
+      } catch (error) {
+        console.error(`Unable to load chart data for "${key}":`, error);
+        el.append(createDataError('Chart data could not be loaded.'));
+      }
     }
   }
 }

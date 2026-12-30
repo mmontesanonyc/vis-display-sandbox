@@ -83,6 +83,33 @@
   border-top: 1px solid #edf0f4;
 }
 
+/* HealthNYC goals table */
+.spk { --spk-line: #004e87; --spk-rule: rgba(127, 127, 127, .3); }
+.spk-scroll { overflow-x: auto; }
+.spk table { width: 100%; border-collapse: collapse; font-size: .9rem; font-variant-numeric: tabular-nums; }
+.spk th, .spk td {
+  padding: .3em .7em;
+  border-bottom: 1px solid var(--spk-rule);
+  text-align: right;
+  vertical-align: middle;
+}
+.spk thead th { background: var(--spk-line); color: #fff; vertical-align: bottom; }
+.spk th:first-child { min-width: 12em; text-align: left; font-weight: 400; }
+.spk thead th:first-child { font-weight: 700; }
+.spk .spk-group th { padding-top: .8em; text-align: left; font-weight: 700; }
+.spk .spk-sub th { padding-left: 1.8em; }
+.spk .spk-trend { text-align: left; }
+.spk .spk-goal { text-align: right; }
+.spk svg { display: block; width: 100%; height: 36px; overflow: visible; }
+.spk polyline { fill: none; stroke: var(--spk-line); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.spk circle { fill: var(--spk-line); }
+.spk circle.spk-hit { fill: transparent; }
+.spk text { fill: var(--spk-line); font-size: 8px; font-weight: 600; paint-order: stroke; stroke: #fff; stroke-linejoin: round; stroke-width: 2px; }
+.spk tbody tr:nth-child(even) { background: rgba(0, 78, 135, .07); }
+.spk th small { display: block; margin-top: .15em; font-size: .82em; }
+.spk td small { display: block; opacity: .75; }
+.chart-error { padding: .75rem; border-left: 4px solid #b42318; color: #7a271a; }
+
 /* Mobile adjustments */
 @media (max-width: 600px) {
   .chart {
@@ -141,8 +168,7 @@
   <p>We have set ambitious goals to increase life expectancy across key drivers, below. Our aim was to increase life expectancy to exceed 83 years by 2030. As of provisional 2024 data, this has been achieved with a citywide life expectancy of 83.2 years.</p>
   <p>Yet, there is still more work to do to ensure everyone has the chance to live the healthiest, longest life possible. Extreme racial inequities persist among other causes of death in our city. To address this, intentional and targeted public health investments are necessary to ensure longer, more equitable, and healthier futures for every New Yorker.</p>
 
-  <!-- Not yet replaced: still the original Datawrapper chart -->
-  <iframe src="https://datawrapper.dwcdn.net/65PvZ/1/" title="HealthyNYC goals by driver" width="100%" height="550" style="border:0"></iframe>
+  <div data-chart-set="healthynyc-goals"></div>
 
   <hr>
 
