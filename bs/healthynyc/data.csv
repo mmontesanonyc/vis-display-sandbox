@@ -1,24 +1,24 @@
 Year,Indicator,Units,Group,Value
-2015,Overall mortality,,Overall,506.6
-2016,Overall mortality,,Overall,495.1
-2017,Overall mortality,,Overall,485.8
-2018,Overall mortality,,Overall,480.3
-2019,Overall mortality,,Overall,468.6
-2020,Overall mortality,,Overall,738.7
-2021,Overall mortality,,Overall,563.3
-2022,Overall mortality,,Overall,529.5
-2023,Overall mortality,,Overall,481.3
-2024,Overall mortality,,Overall,460.5
-2015,Premature mortality,,Overall,160.4
-2016,Premature mortality,,Overall,162.9
-2017,Premature mortality,,Overall,159.3
-2018,Premature mortality,,Overall,156.5
-2019,Premature mortality,,Overall,157.9
-2020,Premature mortality,,Overall,244
-2021,Premature mortality,,Overall,204.2
-2022,Premature mortality,,Overall,192.9
-2023,Premature mortality,,Overall,182.1
-2024,Premature mortality,,Overall,164.7
+2015,Overall mortality,"deaths per 100,000 people",Overall,506.6
+2016,Overall mortality,"deaths per 100,000 people",Overall,495.1
+2017,Overall mortality,"deaths per 100,000 people",Overall,485.8
+2018,Overall mortality,"deaths per 100,000 people",Overall,480.3
+2019,Overall mortality,"deaths per 100,000 people",Overall,468.6
+2020,Overall mortality,"deaths per 100,000 people",Overall,738.7
+2021,Overall mortality,"deaths per 100,000 people",Overall,563.3
+2022,Overall mortality,"deaths per 100,000 people",Overall,529.5
+2023,Overall mortality,"deaths per 100,000 people",Overall,481.3
+2024,Overall mortality,"deaths per 100,000 people",Overall,460.5
+2015,Premature mortality,"deaths before age 65 per 100,000 people",Overall,160.4
+2016,Premature mortality,"deaths before age 65 per 100,000 people",Overall,162.9
+2017,Premature mortality,"deaths before age 65 per 100,000 people",Overall,159.3
+2018,Premature mortality,"deaths before age 65 per 100,000 people",Overall,156.5
+2019,Premature mortality,"deaths before age 65 per 100,000 people",Overall,157.9
+2020,Premature mortality,"deaths before age 65 per 100,000 people",Overall,244
+2021,Premature mortality,"deaths before age 65 per 100,000 people",Overall,204.2
+2022,Premature mortality,"deaths before age 65 per 100,000 people",Overall,192.9
+2023,Premature mortality,"deaths before age 65 per 100,000 people",Overall,182.1
+2024,Premature mortality,"deaths before age 65 per 100,000 people",Overall,164.7
 2015,Life expectancy,years,Overall,81.9
 2016,Life expectancy,years,Overall,82
 2017,Life expectancy,years,Overall,82.2
