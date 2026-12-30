@@ -135,6 +135,7 @@
     .content-section { margin-top: 32px; padding-top: 14px; border-top: 1px solid var(--line); }
     .content-section h2 { margin: 0 0 12px; color: var(--muted); font-size: 14px; font-weight: 600; }
     .overview-description { max-width: 900px; margin: 0 0 18px; color: var(--ink); font-size: clamp(22px, 2.4vw, 28px); font-weight: 600; line-height: 1.35; }
+    .chart-prompt { display: flex; align-items: center; min-height: 42px; margin-bottom: 8px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); color: var(--muted); font-size: 13px; }
     .inline-answer-wrap { position: relative; display: inline-block; vertical-align: baseline; }
     select.inline-answer { width: auto; min-width: 88px; min-height: 0; margin: 0 2px; padding: 0 19px 2px 2px; border: 0; border-bottom: 1px solid currentColor; border-radius: 0; background: transparent; color: inherit; font: inherit; line-height: 1.2; appearance: none; cursor: pointer; }
     .inline-answer-wrap::after { position: absolute; top: 50%; right: 4px; width: 0; height: 0; border: 4px solid transparent; border-top-color: currentColor; content: ""; pointer-events: none; transform: translateY(-20%); }
@@ -290,6 +291,7 @@
             </select>
           </span>.
         </h3>
+        <div class="chart-prompt">Hover over a data point in the chart below to see values.</div>
         <div class="chart-card">
           <div class="chart-placeholder" aria-hidden="true"></div>
           <footer class="chart-card-footer">
@@ -320,6 +322,7 @@
             </select>
           </span>, compared to YY% in <span id="timeStartYear">2021</span>.
         </h3>
+        <div class="chart-prompt">Hover over a data point in the chart below to see values.</div>
         <div class="chart-card">
           <div class="chart-placeholder" aria-hidden="true"></div>
           <footer class="chart-card-footer">
@@ -350,6 +353,7 @@
             </select>
           </span>.
         </h3>
+        <div class="chart-prompt">Hover over a data point in the chart below to see values.</div>
         <div class="chart-card">
           <div class="chart-placeholder" aria-hidden="true"></div>
           <footer class="chart-card-footer">
@@ -390,6 +394,7 @@
             <option selected>Select another factor</option>
           </select>
         </div>
+        <div class="chart-prompt">Hover over a data point in the chart below to see values.</div>
         <div class="chart-card">
           <div class="chart-placeholder" aria-hidden="true"></div>
           <footer class="chart-card-footer">
@@ -406,24 +411,7 @@
         </div>
         <p class="chart-notes"><strong>Notes:</strong> Lorem ipsum dolor sit amet, consectetur adipiscing elit. Integer at felis sed nisl feugiat consequat. Vivamus vitae magna euismod, tincidunt justo vitae, sollicitudin ipsum.</p>
       </section>
-      <section class="content-section" aria-labelledby="significance-heading">
-        <h2 id="significance-heading">Statistical significance</h2>
-        <div class="chart-card">
-          <div class="chart-placeholder" aria-hidden="true"></div>
-          <footer class="chart-card-footer">
-            <button class="chart-help" type="button"><span class="question-mark" aria-hidden="true">?</span>How to interpret this chart</button>
-            <details class="chart-download">
-              <summary>Download</summary>
-              <div class="chart-download-options">
-                <button type="button" disabled>Save chart image</button>
-                <button type="button" disabled>Download chart data</button>
-                <p class="chart-download-note">Available when chart data are connected.</p>
-              </div>
-            </details>
-          </footer>
-        </div>
-        <p class="chart-notes"><strong>Notes:</strong> Lorem ipsum dolor sit amet, consectetur adipiscing elit. Integer at felis sed nisl feugiat consequat. Vivamus vitae magna euismod, tincidunt justo vitae, sollicitudin ipsum.</p>
-      </section>
+
       <section class="major-section page-anchor" id="understanding" aria-labelledby="understanding-heading">
         <h2 id="understanding-heading">Understanding <span id="understandingIndicator">Self-reported health status</span></h2>
         <p class="understanding-copy">Lorem ipsum dolor sit amet, consectetur adipiscing elit. Integer at felis sed nisl feugiat consequat. Vivamus vitae magna euismod, tincidunt justo vitae, sollicitudin ipsum.</p>
