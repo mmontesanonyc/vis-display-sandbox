@@ -5,7 +5,7 @@
     "height": 300,
     "labelPadding": 0,
     "labelPosition": "end",
-    "dataUrl": "healthynyc-data-long.csv",
+    "dataUrl": "data.csv",
     "groupColors": {
       "Overall": "#1f77b4",
       "Asian and Pacific Islander": "#6e66c7",
