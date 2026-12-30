@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Self-reported health</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #f6f7f8;
+      --panel: #fff;
+      --ink: #1f2328;
+      --muted: #5f6870;
+      --line: #dcdfe3;
+      --focus: #0b6bcb;
+      --hover: #eef0f2;
+      font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #111417;
+        --panel: #1a1e22;
+        --ink: #e6e8ea;
+        --muted: #9aa2a9;
+        --line: #2e343a;
+        --hover: #242a30;
+      }
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 20px; }
+    body { margin: 0; background: var(--bg); color: var(--ink); }
+    .app { display: grid; grid-template-columns: 280px minmax(0, 1fr); min-height: 100vh; }
+    aside {
+      position: sticky;
+      top: 0;
+      align-self: start;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      height: 100vh;
+      overflow-y: auto;
+      padding: 28px 20px;
+      border-right: 1px solid var(--line);
+      background: var(--panel);
+    }
+    aside h2 { margin: 0; font-size: 16px; }
+    .field { display: grid; gap: 6px; }
+    .field > label, .field-label { color: var(--muted); font-size: 13px; font-weight: 600; }
+    select, input {
+      width: 100%;
+      min-height: 42px;
+      padding: 8px 10px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: var(--panel);
+      color: var(--ink);
+      font: inherit;
+    }
+    select:focus-visible, input:focus-visible, button:focus-visible, summary:focus-visible, .page-toc a:focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 2px;
+    }
+    .group-menu { position: relative; }
+    .group-menu summary {
+      position: relative;
+      display: flex;
+      align-items: center;
+      min-height: 42px;
+      padding: 8px 36px 8px 10px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: var(--panel);
+      cursor: pointer;
+      list-style: none;
+    }
+    .group-menu summary::-webkit-details-marker, .other-options summary::-webkit-details-marker { display: none; }
+    .group-menu summary::after, .other-options summary::after {
+      position: absolute;
+      right: 12px;
+      content: "";
+      border: 5px solid transparent;
+      border-top-color: currentColor;
+      transform: translateY(3px);
+    }
+    .group-menu[open] summary::after, .other-options[open] summary::after { transform: translateY(-2px) rotate(180deg); }
+    .group-panel {
+      position: absolute;
+      z-index: 10;
+      top: calc(100% + 4px);
+      right: 0;
+      left: 0;
+      display: grid;
+      gap: 8px;
+      max-height: 56vh;
+      overflow-y: auto;
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--panel);
+      box-shadow: 0 6px 20px rgb(0 0 0 / 14%);
+    }
+    .other-options { border-top: 1px solid var(--line); padding-top: 14px; }
+    .other-options summary { position: relative; padding-right: 28px; font-size: 14px; font-weight: 600; cursor: pointer; list-style: none; }
+    .other-options-content { display: grid; gap: 18px; padding-top: 16px; }
+    .year-range { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .page-toc { border-top: 1px solid var(--line); padding-top: 14px; }
+    .page-toc-label { display: block; margin-bottom: 6px; color: var(--muted); font-size: 13px; font-weight: 600; }
+    .page-toc ul { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; }
+    .page-toc a { display: block; padding: 7px 10px; border-radius: 6px; color: var(--ink); text-decoration: none; }
+    .page-toc a:hover { background: var(--hover); text-decoration: underline; }
+    .group-options { display: grid; gap: 12px; }
+    .group-options [role="group"] { display: grid; gap: 2px; padding-top: 8px; border-top: 1px solid var(--line); }
+    .group-options h3 { margin: 4px 8px 2px; color: var(--muted); font-size: 12px; }
+    .group-option {
+      width: 100%;
+      padding: 7px 8px;
+      border: 0;
+      border-radius: 4px;
+      background: transparent;
+      color: var(--ink);
+      font: inherit;
+      text-align: left;
+      cursor: pointer;
+    }
+    .group-option:hover, .group-option[aria-selected="true"] { background: var(--hover); }
+    main { max-width: 1040px; padding: 40px clamp(20px, 4vw, 56px); }
+    main > p { max-width: 70ch; }
+    .survey-name { color: var(--muted); }
+    h1 { margin: 24px 0 8px; font-size: clamp(26px, 3.5vw, 34px); line-height: 1.2; }
+    .question { margin-top: 1rem; }
+    .group-subtitle { margin: 6px 0 0; color: var(--muted); font-size: 14px; }
+    .group-subtitle strong { color: var(--ink); font-weight: 700; }
+    .content-section { margin-top: 32px; padding-top: 14px; border-top: 1px solid var(--line); }
+    .content-section h2 { margin: 0 0 12px; color: var(--muted); font-size: 14px; font-weight: 600; }
+    .chart-card { overflow: visible; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); }
+    .chart-placeholder { min-height: 280px; border-radius: 7px 7px 0 0; background: var(--panel); }
+    .chart-card-footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 58px; padding: 10px 14px; border-top: 1px solid var(--line); }
+    .chart-notes { max-width: 80ch; margin: 8px 2px 0; color: var(--muted); font-size: 12px; line-height: 1.5; }
+    .chart-notes strong { color: var(--ink); }
+    .chart-help { display: inline-flex; align-items: center; gap: 8px; padding: 4px 0; border: 0; background: none; color: var(--focus); font: inherit; font-size: 13px; text-align: left; text-decoration: underline; cursor: pointer; }
+    .question-mark { display: inline-grid; place-items: center; width: 20px; height: 20px; border: 1px solid currentColor; border-radius: 50%; font-size: 12px; font-weight: 700; text-decoration: none; }
+    .chart-download { position: relative; }
+    .chart-download summary { display: inline-flex; align-items: center; min-height: 34px; padding: 5px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); color: var(--ink); font-size: 13px; font-weight: 600; cursor: pointer; list-style: none; }
+    .chart-download summary::-webkit-details-marker { display: none; }
+    .chart-download summary::after { width: 0; height: 0; margin-left: 8px; border: 4px solid transparent; border-top-color: currentColor; content: ""; transform: translateY(2px); }
+    .chart-download[open] summary::after { transform: translateY(-2px) rotate(180deg); }
+    .chart-download-options { position: absolute; z-index: 20; right: 0; bottom: calc(100% + 6px); display: none; min-width: 220px; padding: 5px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); box-shadow: 0 4px 16px rgb(0 0 0 / 18%); }
+    .chart-download[open] .chart-download-options { display: grid; }
+    .chart-download-options button { padding: 9px 10px; border: 0; border-radius: 5px; background: none; color: var(--ink); font: inherit; font-size: 13px; text-align: left; }
+    .chart-download-options button:disabled { opacity: .55; cursor: not-allowed; }
+    .chart-download-note { margin: 4px 8px 6px; color: var(--muted); font-size: 11px; }
+    .interpret-dialog { width: min(560px, calc(100vw - 32px)); max-height: calc(100vh - 32px); padding: 0; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); color: var(--ink); box-shadow: 0 16px 48px rgb(0 0 0 / 30%); }
+    .interpret-dialog::backdrop { background: rgb(0 0 0 / 48%); }
+    .interpret-dialog header { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 20px; border-bottom: 1px solid var(--line); }
+    .interpret-dialog h2 { margin: 0; font-size: 20px; }
+    .interpret-dialog p { margin: 0; padding: 18px 20px 20px; color: var(--muted); }
+    .interpret-dialog-close { width: 32px; height: 32px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); color: var(--ink); font: inherit; cursor: pointer; }
+    .major-section { margin-top: 52px; padding-top: 24px; border-top: 2px solid var(--line); }
+    .major-section h2 { margin: 0 0 16px; font-size: 22px; line-height: 1.3; }
+    .understanding-copy { max-width: 70ch; color: var(--muted); }
+    .download-button {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 48px;
+      padding: 10px 18px;
+      border: 0;
+      border-radius: 6px;
+      background: var(--focus);
+      color: #fff;
+      font: inherit;
+      font-weight: 700;
+    }
+    .download-button svg { width: 20px; height: 20px; }
+    .download-button:disabled { opacity: 1; cursor: not-allowed; }
+    .download-note { margin: 10px 0 0; color: var(--muted); font-size: 13px; }
+    .related-data { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+    .related-item { min-height: 84px; padding: 18px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); cursor: pointer; transition: background-color .15s ease, border-color .15s ease, box-shadow .15s ease; }
+    .related-item:hover { border-color: var(--focus); background: var(--hover); box-shadow: 0 4px 14px rgb(0 0 0 / 12%); }
+    .related-item:hover h3 { color: var(--focus); }
+    .related-item h3 { margin: 0; font-size: 16px; font-weight: 600; }
+    .related-indicators-section .related-item { min-height: 72px; padding: 14px 16px; }
+    .related-indicators-section .related-item h3 { color: var(--muted); font-size: 14px; font-weight: 500; }
+    .related-topics-section .related-item { min-height: 100px; padding: 22px; }
+    .related-topics-section .related-item h3 { font-size: 19px; font-weight: 700; }
+    [id].page-anchor { scroll-margin-top: 20px; }
+    @media (max-width: 720px) {
+      .app { grid-template-columns: 1fr; }
+      aside { position: static; height: auto; border-right: 0; border-bottom: 1px solid var(--line); }
+      .group-panel { max-height: 45vh; }
+      .related-data { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .chart-card-footer { align-items: flex-start; }
+    }
+    @media (max-width: 480px) {
+      .related-data { grid-template-columns: 1fr; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .related-item { transition: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside aria-label="Filters">
+      <h2>Explore indicators</h2>
+      <div class="field">
+        <label for="topic">Topics</label>
+        <select id="topic"></select>
+      </div>
+      <div class="field">
+        <label for="question">Question</label>
+        <select id="question"></select>
+      </div>
+      <div class="field">
+        <span class="field-label" id="groupLabel">Group</span>
+        <details class="group-menu" id="groupMenu" aria-labelledby="groupLabel">
+          <summary><span id="selectedGroup">All New Yorkers</span></summary>
+          <div class="group-panel">
+            <label for="groupSearch">Search groups</label>
+            <input id="groupSearch" type="search" autocomplete="off" placeholder="Type to filter options">
+            <div class="group-options" id="groupOptions" role="listbox" aria-label="Group"></div>
+          </div>
+        </details>
+      </div>
+      <details class="other-options">
+        <summary>Other options</summary>
+        <div class="other-options-content">
+          <div class="field">
+            <label for="estimate">Estimate</label>
+            <select id="estimate">
+              <option>Age-adjusted</option>
+              <option>Unadjusted (crude)</option>
+            </select>
+          </div>
+          <div class="year-range">
+            <div class="field">
+              <label for="startYear">Start year</label>
+              <select id="startYear">
+                <option>2015</option><option>2016</option><option>2017</option><option>2018</option><option>2019</option>
+                <option>2020</option><option selected>2021</option><option>2022</option><option>2023</option><option>2024</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="endYear">End year</label>
+              <select id="endYear">
+                <option>2015</option><option>2016</option><option>2017</option><option>2018</option><option>2019</option>
+                <option>2020</option><option>2021</option><option>2022</option><option>2023</option><option selected>2024</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </details>
+      <nav class="page-toc" aria-label="Page sections">
+        <span class="page-toc-label">On this page</span>
+        <ul>
+          <li><a href="#title">Data</a></li>
+          <li><a href="#understanding">Notes</a></li>
+          <li><a href="#related-indicators">Related</a></li>
+        </ul>
+      </nav>
+    </aside>
+    <main>
+      <p class="survey-name"><strong>Community Health Survey</strong></p>
+      <p>An annual survey of approximately 10,000 New Yorkers, resulting in estimates for a wide range of health behaviors and statuses.</p>
+      <h1 id="title">Self-reported health status</h1>
+      <p class="group-subtitle" id="groupSubtitle">For all New York City residents.</p>
+      <p class="question"><strong>Survey question:</strong> <span id="qtext">Would you say that your health is excellent, very good, good, or fair or poor?</span></p>
+      <section class="content-section page-anchor" id="overview" aria-labelledby="overview-heading">
+        <h2 id="overview-heading">Overview</h2>
+        <div class="chart-card">
+          <div class="chart-placeholder" aria-hidden="true"></div>
+          <footer class="chart-card-footer">
+            <button class="chart-help" type="button"><span class="question-mark" aria-hidden="true">?</span>How to interpret this chart</button>
+            <details class="chart-download">
+              <summary>Download</summary>
+              <div class="chart-download-options">
+                <button type="button" disabled>Save chart image</button>
+                <button type="button" disabled>Download chart data</button>
+                <p class="chart-download-note">Available when chart data are connected.</p>
+              </div>
+            </details>
+          </footer>
+        </div>
+        <p class="chart-notes"><strong>Notes:</strong> Lorem ipsum dolor sit amet, consectetur adipiscing elit. Integer at felis sed nisl feugiat consequat. Vivamus vitae magna euismod, tincidunt justo vitae, sollicitudin ipsum.</p>
+      </section>
+      <section class="content-section" aria-labelledby="over-time-heading">
+        <h2 id="over-time-heading">Over time</h2>
+        <div class="chart-card">
+          <div class="chart-placeholder" aria-hidden="true"></div>
+          <footer class="chart-card-footer">
+            <button class="chart-help" type="button"><span class="question-mark" aria-hidden="true">?</span>How to interpret this chart</button>
+            <details class="chart-download">
+              <summary>Download</summary>
+              <div class="chart-download-options">
+                <button type="button" disabled>Save chart image</button>
+                <button type="button" disabled>Download chart data</button>
+                <p class="chart-download-note">Available when chart data are connected.</p>
+              </div>
+            </details>
+          </footer>
+        </div>
+        <p class="chart-notes"><strong>Notes:</strong> Lorem ipsum dolor sit amet, consectetur adipiscing elit. Integer at felis sed nisl feugiat consequat. Vivamus vitae magna euismod, tincidunt justo vitae, sollicitudin ipsum.</p>
+      </section>
+      <section class="content-section" aria-labelledby="neighborhood-heading">
+        <h2 id="neighborhood-heading">By neighborhood</h2>
+        <div class="chart-card">
+          <div class="chart-placeholder" aria-hidden="true"></div>
+          <footer class="chart-card-footer">
+            <button class="chart-help" type="button"><span class="question-mark" aria-hidden="true">?</span>How to interpret this chart</button>
+            <details class="chart-download">
+              <summary>Download</summary>
+              <div class="chart-download-options">
+                <button type="button" disabled>Save chart image</button>
+                <button type="button" disabled>Download chart data</button>
+                <p class="chart-download-note">Available when chart data are connected.</p>
+              </div>
+            </details>
+          </footer>
+        </div>
+        <p class="chart-notes"><strong>Notes:</strong> Lorem ipsum dolor sit amet, consectetur adipiscing elit. Integer at felis sed nisl feugiat consequat. Vivamus vitae magna euismod, tincidunt justo vitae, sollicitudin ipsum.</p>
+      </section>
+      <section class="content-section" aria-labelledby="compare-heading">
+        <h2 id="compare-heading">Compare indicators</h2>
+        <div class="chart-card">
+          <div class="chart-placeholder" aria-hidden="true"></div>
+          <footer class="chart-card-footer">
+            <button class="chart-help" type="button"><span class="question-mark" aria-hidden="true">?</span>How to interpret this chart</button>
+            <details class="chart-download">
+              <summary>Download</summary>
+              <div class="chart-download-options">
+                <button type="button" disabled>Save chart image</button>
+                <button type="button" disabled>Download chart data</button>
+                <p class="chart-download-note">Available when chart data are connected.</p>
+              </div>
+            </details>
+          </footer>
+        </div>
+        <p class="chart-notes"><strong>Notes:</strong> Lorem ipsum dolor sit amet, consectetur adipiscing elit. Integer at felis sed nisl feugiat consequat. Vivamus vitae magna euismod, tincidunt justo vitae, sollicitudin ipsum.</p>
+      </section>
+      <section class="content-section" aria-labelledby="significance-heading">
+        <h2 id="significance-heading">Statistical significance</h2>
+        <div class="chart-card">
+          <div class="chart-placeholder" aria-hidden="true"></div>
+          <footer class="chart-card-footer">
+            <button class="chart-help" type="button"><span class="question-mark" aria-hidden="true">?</span>How to interpret this chart</button>
+            <details class="chart-download">
+              <summary>Download</summary>
+              <div class="chart-download-options">
+                <button type="button" disabled>Save chart image</button>
+                <button type="button" disabled>Download chart data</button>
+                <p class="chart-download-note">Available when chart data are connected.</p>
+              </div>
+            </details>
+          </footer>
+        </div>
+        <p class="chart-notes"><strong>Notes:</strong> Lorem ipsum dolor sit amet, consectetur adipiscing elit. Integer at felis sed nisl feugiat consequat. Vivamus vitae magna euismod, tincidunt justo vitae, sollicitudin ipsum.</p>
+      </section>
+      <section class="major-section page-anchor" id="understanding" aria-labelledby="understanding-heading">
+        <h2 id="understanding-heading">Understanding <span id="understandingIndicator">Self-reported health status</span></h2>
+        <p class="understanding-copy">Lorem ipsum dolor sit amet, consectetur adipiscing elit. Integer at felis sed nisl feugiat consequat. Vivamus vitae magna euismod, tincidunt justo vitae, sollicitudin ipsum.</p>
+        <p class="understanding-copy">Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque laudantium. Totam rem aperiam, eaque ipsa quae ab illo inventore veritatis et quasi architecto beatae vitae dicta sunt explicabo.</p>
+        <p class="understanding-copy">Nemo enim ipsam voluptatem quia voluptas sit aspernatur aut odit aut fugit, sed quia consequuntur magni dolores eos qui ratione voluptatem sequi nesciunt. Neque porro quisquam est, qui dolorem ipsum quia dolor sit amet.</p>
+        <p class="understanding-copy">Ut enim ad minima veniam, quis nostrum exercitationem ullam corporis suscipit laboriosam, nisi ut aliquid ex ea commodi consequatur. Quis autem vel eum iure reprehenderit qui in ea voluptate velit esse quam nihil molestiae consequatur.</p>
+      </section>
+      <section class="major-section" aria-labelledby="data-heading">
+        <h2 id="data-heading">Get the data</h2>
+        <button class="download-button" type="button" disabled aria-describedby="download-note">
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3v12"></path><path d="m7 10 5 5 5-5"></path><path d="M5 20h14"></path>
+          </svg>
+          Download data
+        </button>
+        <p class="download-note" id="download-note">Data downloads will be available when survey data are connected.</p>
+      </section>
+      <section class="major-section page-anchor related-indicators-section" id="related-indicators" aria-labelledby="related-indicators-heading">
+        <h2 id="related-indicators-heading">Related indicators from this survey</h2>
+        <div class="related-data">
+          <article class="related-item"><h3>Health insurance</h3></article>
+          <article class="related-item"><h3>Saw any medical provider</h3></article>
+          <article class="related-item"><h3>Did not get needed medical care</h3></article>
+          <article class="related-item"><h3>Health insurance type</h3></article>
+          <article class="related-item"><h3>Personal doctor</h3></article>
+          <article class="related-item"><h3>Did not get medical care due to costs</h3></article>
+        </div>
+      </section>
+
+      <section class="major-section related-topics-section" aria-labelledby="related-topics-heading">
+        <h2 id="related-topics-heading">Related topics across this website</h2>
+        <div class="related-data">
+          <article class="related-item"><h3>Access to care</h3></article>
+          <article class="related-item"><h3>Economic conditions</h3></article>
+          <article class="related-item"><h3>Demographics</h3></article>
+        </div>
+      </section>
+    </main>
+  </div>
+  <dialog class="interpret-dialog" id="interpretDialog" aria-labelledby="interpretDialogTitle">
+    <header>
+      <h2 id="interpretDialogTitle">How to interpret this chart</h2>
+      <button class="interpret-dialog-close" type="button" aria-label="Close dialog">&times;</button>
+    </header>
+    <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Integer at felis sed nisl feugiat consequat. Vivamus vitae magna euismod, tincidunt justo vitae, sollicitudin ipsum.</p>
+  </dialog>
+  <script>
+    const topicMap = {
+      "Self-reported health status": "Overall health & life expectancy",
+      "Overweight and obesity": "Weight & obesity",
+      "Difficulty performing daily activities": "Disability",
+      "Confusion or memory loss": "Disability",
+      "Device use (electronic medical)": "Disability",
+      "Device use (assistive)": "Disability",
+      "Asthma (ever)": "Asthma & lung disease",
+      "Asthma (current)": "Asthma & lung disease",
+      "Asthma - age first told": "Asthma & lung disease",
+      "COPD ever": "Asthma & lung disease",
+      "High blood pressure (ever)": "Heart disease & stroke",
+      "Blood pressure medication (ever)": "Heart disease & stroke",
+      "Blood pressure medication (current)": "Heart disease & stroke",
+      "Diabetes (ever)": "Diabetes",
+      "Diabetes Medication - insulin or pills": "Diabetes",
+      "Diabetes medication": "Diabetes",
+      "Health insurance coverage": "Access to care",
+      "Health insurance type": "Access to care",
+      "Doctor not accept insurance": "Access to care",
+      "Saw any medical provider in past year": "Access to care",
+      "Personal doctor": "Access to care",
+      "Saw personal doctor in past year": "Access to care",
+      "Usual place for care": "Access to care",
+      "Appointment wait time": "Access to care",
+      "Did not get needed medical care": "Access to care",
+      "Did not get medical care due to costs": "Access to care",
+      "Did not fill prescription due to cost": "Access to care",
+      "Put off or skipped prescription due to cost": "Access to care",
+      "Dental insurance": "Dental health",
+      "Dental cleaning": "Dental health",
+      "Breast cancer screening (mammography)": "Cancer",
+      "Cervical cancer screening (Pap test)": "Cancer",
+      "Colon cancer screening (colonoscopy)": "Cancer",
+      "HIV test (ever and in past year)": "HIV, hepatitis & STIs",
+      "Influenza (flu) vaccination": "COVID-19, flu, and respiratory viruses",
+      "Influenza (flu) vaccination - where received": "COVID-19, flu, and respiratory viruses",
+      "Pneumonia vaccination": "Vaccines & vaccine-preventable diseases",
+      "Hepatitis B vaccination": "Vaccines & vaccine-preventable diseases",
+      "Hepatitis A vaccine ever": "Vaccines & vaccine-preventable diseases",
+      "Depression (current)": "Mental health",
+      "Did not get needed mental health care (among those with depression)": "Mental health",
+      "Serious psychological distress": "Mental health",
+      "Mental health counseling or treatment (among SPD)": "Mental health",
+      "Did not get needed mental health care (among SPD)": "Mental health",
+      "Mental health counseling or treatment (among those with depression)": "Mental health",
+      "Considered suicide": "Suicide & self-harm",
+      "Smoking status": "Tobacco & vaping",
+      "Smoking frequency": "Tobacco & vaping",
+      "Age began smoking": "Tobacco & vaping",
+      "Menthol cigarettes": "Tobacco & vaping",
+      "Place of cigarette purchase": "Tobacco & vaping",
+      "Nicotine replacement therapy use": "Tobacco & vaping",
+      "Smoke little cigars": "Tobacco & vaping",
+      "Smoke an electronic cigarette, past 12 months": "Tobacco & vaping",
+      "Second-hand smoke from outside": "Tobacco & vaping",
+      "Lives in non-smoking building": "Tobacco & vaping",
+      "Drinks alcohol": "Alcohol",
+      "Heavy drinking": "Alcohol",
+      "Binge drinking": "Alcohol",
+      "Fruit/vegetable consumption": "Food & nutrition",
+      "Water consumption": "Food & nutrition",
+      "Sugary drink consumption (average)": "Food & nutrition",
+      "Food insecurity": "Food & nutrition",
+      "Exercise in last 30 days": "Physical activity",
+      "Rode bicycle in past year": "Physical activity",
+      "Sexual identity": "Demographics",
+      "Number of sex partners": "Sexual & reproductive health",
+      "Condom use at last sex": "Sexual & reproductive health",
+      "Condom use (anal sex)": "Sexual & reproductive health",
+      "Men who had sex with men": "Sexual & reproductive health",
+      "Women who had sex with women": "Sexual & reproductive health",
+      "Contraceptive use (among females)": "Sexual & reproductive health",
+      "Contraceptive type (among females)": "Sexual & reproductive health",
+      "Fear of intimate partner (ever)": "Domestic & sexual violence",
+      "Physically hurt by intimate partner (ever)": "Domestic & sexual violence",
+      "Provider asked about relationship conflict": "Domestic & sexual violence",
+      "Insulted or controlled by intimate partner (ever)": "Domestic & sexual violence",
+      "Unwanted sexual touch (ever)": "Domestic & sexual violence",
+      "Forced sex ever (2019)": "Domestic & sexual violence",
+      "Criminal justice system involvement - personal": "Incarceration & justice involvement",
+      "Criminal justice system involvement - family member": "Incarceration & justice involvement",
+      "Neighborhood safety": "Violence & community safety",
+      "Drove motor vehicle in NYC past 30 days": "Injuries & accidents",
+      "Drove 10 MPH or more over posted speed limit": "Injuries & accidents",
+      "Read or sent message while driving": "Injuries & accidents",
+      "Delayed or unable to pay mortgage or rent": "Housing affordability & stability",
+      "Public housing, rental assistance or rent control": "Housing affordability & stability",
+      "Public housing or rental assistance": "Housing affordability & stability",
+      "Mold (past 12 months)": "Housing conditions",
+      "Rats on street": "Rats, pests & pesticides",
+      "Personal use of pesticides inside home": "Rats, pests & pesticides",
+      "Type of pesticide used inside home": "Rats, pests & pesticides",
+      "Helpful neighbors": "Community connection",
+      "Community - discuss issues": "Community connection",
+      "Community - contribute to projects": "Community connection",
+      "Community - clean up": "Community connection",
+      "Community - trust with keys": "Community connection",
+      "Community - proud of neighborhood": "Community connection",
+      "Provide unpaid care to adult": "Community connection"
+    };
+    const topicSelect = document.getElementById("topic");
+    const questionSelect = document.getElementById("question");
+    const topics = [...new Set(Object.values(topicMap))];
+    const questionWording = {
+      "Self-reported health status": "Would you say that your health is excellent, very good, good, or fair or poor?"
+    };
+
+    topicSelect.add(new Option(`All topics (${Object.keys(topicMap).length})`, "ALL"));
+    for (const topic of topics) {
+      const count = Object.values(topicMap).filter(value => value === topic).length;
+      topicSelect.add(new Option(`${topic} (${count})`, topic));
+    }
+
+    function showQuestion() {
+      const question = questionSelect.value;
+      document.getElementById("title").textContent = question;
+      document.getElementById("qtext").textContent = questionWording[question] || "(Question wording to be added)";
+      document.getElementById("understandingIndicator").textContent = question;
+      document.title = question;
+    }
+
+    function fillQuestions(keep) {
+      const selectedTopic = topicSelect.value;
+      const questions = Object.entries(topicMap)
+        .filter(([, topic]) => selectedTopic === "ALL" || topic === selectedTopic)
+        .map(([question]) => question);
+      questionSelect.replaceChildren(...questions.map(question => new Option(question, question)));
+      questionSelect.value = questions.includes(keep) ? keep : questions[0];
+      showQuestion();
+    }
+
+    topicSelect.addEventListener("change", () => fillQuestions(questionSelect.value));
+    questionSelect.addEventListener("change", showQuestion);
+    fillQuestions("Self-reported health status");
+
+    const groups = [
+      ["Age group", ["18-24", "25-44", "45-64", "65+"]],
+      ["Borough", ["Bronx", "Brooklyn", "Manhattan", "Queens", "Staten Island"]],
+      ["Education", ["Less than HS", "HS", "Some college", "College graduate"]],
+      ["Race/ethnicity", ["White", "Black", "Latino", "Asian/Pacific Islander", "Other"]],
+      ["Employment status", ["Employed", "Unemployed", "Not in labor force"]],
+      ["Health action center", ["South Bronx", "North and central Brooklyn", "East and central Harlem", "All other neighborhoods"]],
+      ["Household poverty", ["Highest", "High", "Medium", "Low", "Lowest"]],
+      ["Neighborhood poverty", ["Low", "Medium", "High", "Very high"]],
+      ["Marital status", ["Married or coupled", "Divorced, widowed or separated", "Never married"]],
+      ["Sex", ["Male", "Female"]],
+      ["US-born vs born outside", ["US-born", "Born outside"]],
+      ["Language spoken at home", ["English", "Spanish", "Other"]],
+      ["Years in US", ["Under 5", "5-9", "10+"]]
+    ];
+    const groupMenu = document.getElementById("groupMenu");
+    const groupSearch = document.getElementById("groupSearch");
+    const groupOptions = document.getElementById("groupOptions");
+    const selectedGroup = document.getElementById("selectedGroup");
+    let activeGroup = "All New Yorkers";
+    let activeGroupType = null;
+
+    function groupSubtitleParts(groupType, value) {
+      const sentence = (before, selected, after = ".") => ({ before, selected, after });
+      if (!groupType) return sentence("For ", "all New York City residents");
+      switch (groupType) {
+        case "Age group":
+          return sentence("For New York City residents ages ", value);
+        case "Borough":
+          return value === "Bronx"
+            ? sentence("For residents of the ", value)
+            : sentence("For ", value, " residents.");
+        case "Education":
+          return sentence("For New York City residents with ", ({
+            "Less than HS": "less than a high school education",
+            "HS": "a high school education",
+            "Some college": "some college education",
+            "College graduate": "a college degree"
+          })[value]);
+        case "Race/ethnicity":
+          return value === "Other"
+            ? sentence("For New York City residents who identify with ", "another race or ethnicity")
+            : sentence("For New York City residents who identify as ", value);
+        case "Employment status":
+          return sentence("For New York City residents who are ", value.toLowerCase());
+        case "Health action center":
+          return sentence("For residents of ", ({
+            "South Bronx": "the South Bronx",
+            "North and central Brooklyn": "North and Central Brooklyn",
+            "East and central Harlem": "East and Central Harlem",
+            "All other neighborhoods": "all other neighborhoods"
+          })[value]);
+        case "Household poverty":
+          return sentence("For New York City residents in households in the ", `${value.toLowerCase()} poverty category`);
+        case "Neighborhood poverty":
+          return sentence("For New York City residents in neighborhoods with ", `${value.toLowerCase()} poverty`);
+        case "Marital status":
+          return value === "Never married"
+            ? sentence("For New York City residents who have ", "never married")
+            : sentence("For New York City residents who are ", value === "Divorced, widowed or separated" ? "divorced, widowed, or separated" : "married or coupled");
+        case "Sex":
+          return sentence("For ", value.toLowerCase(), " New York City residents.");
+        case "US-born vs born outside":
+          return value === "US-born"
+            ? sentence("For ", "U.S.-born", " New York City residents.")
+            : sentence("For New York City residents ", "born outside the U.S.");
+        case "Language spoken at home":
+          return value === "Other"
+            ? sentence("For New York City residents who speak ", "a language other than English or Spanish", " at home.")
+            : sentence("For New York City residents who speak ", value, " at home.");
+        case "Years in US":
+          return sentence("For New York City residents who have lived in the U.S. for ", `${value === "10+" ? "10 or more" : value} years`);
+        default:
+          return sentence("For ", value, " New York City residents.");
+      }
+    }
+
+    function updateGroupSubtitle() {
+      const subtitle = document.getElementById("groupSubtitle");
+      const { before, selected, after } = groupSubtitleParts(activeGroupType, activeGroup);
+      const emphasized = document.createElement("strong");
+      emphasized.textContent = selected;
+      subtitle.replaceChildren(document.createTextNode(before), emphasized, document.createTextNode(after));
+    }
+
+    function addOption(container, value, groupType = null) {
+      const option = document.createElement("button");
+      option.className = "group-option";
+      option.type = "button";
+      option.setAttribute("role", "option");
+      option.setAttribute("aria-selected", String(value === activeGroup && groupType === activeGroupType));
+      option.dataset.value = value;
+      option.dataset.groupType = groupType || "";
+      option.textContent = value;
+      container.append(option);
+    }
+
+    function renderGroups() {
+      const query = groupSearch.value.trim().toLocaleLowerCase();
+      groupOptions.replaceChildren();
+      addOption(groupOptions, "All New Yorkers");
+
+      for (const [heading, values] of groups) {
+        const matches = values.filter(value => value.toLocaleLowerCase().includes(query));
+        if (!matches.length) continue;
+
+        const section = document.createElement("div");
+        section.setAttribute("role", "group");
+        section.setAttribute("aria-label", heading);
+        const title = document.createElement("h3");
+        title.textContent = heading;
+        section.append(title);
+        for (const value of matches) addOption(section, value, heading);
+        groupOptions.append(section);
+      }
+    }
+
+    groupSearch.addEventListener("input", renderGroups);
+    groupOptions.addEventListener("click", event => {
+      const option = event.target.closest("[role='option']");
+      if (!option) return;
+      activeGroup = option.dataset.value;
+      activeGroupType = option.dataset.groupType || null;
+      selectedGroup.textContent = activeGroup;
+      updateGroupSubtitle();
+      groupMenu.open = false;
+      groupSearch.value = "";
+      renderGroups();
+      updateGroupSubtitle();
+      groupMenu.querySelector("summary").focus();
+    });
+
+    const interpretDialog = document.getElementById("interpretDialog");
+    document.querySelectorAll(".chart-help").forEach(button => {
+      button.addEventListener("click", () => interpretDialog.showModal());
+    });
+    interpretDialog.querySelector(".interpret-dialog-close").addEventListener("click", () => interpretDialog.close());
+    interpretDialog.addEventListener("click", event => {
+      if (event.target === interpretDialog) interpretDialog.close();
+    });
+
+    renderGroups();
+  </script>
+</body>
+</html>
