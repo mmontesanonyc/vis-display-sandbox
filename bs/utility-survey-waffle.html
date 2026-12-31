@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Self-reported health status</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --font: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+      --bg: #f6f7f8;
+      --panel: #fff;
+      --ink: #1f2328;
+      --muted: #5f6870;
+      --line: #dcdfe3;
+      --focus: #0b6bcb;
+      --sel: #eef0f2;
+      --excellent-bg: #d8f0df;
+      --excellent-fg: #14532d;
+      --excellent-dot: #22a355;
+      --vgood-bg: #e3f0c8;
+      --vgood-fg: #3f5212;
+      --vgood-dot: #8db82a;
+      --good-bg: #fdf0c4;
+      --good-fg: #6b4a05;
+      --good-dot: #e0a800;
+      --fp-bg: #fbd9d3;
+      --fp-fg: #8a1f11;
+      --fp-dot: #d9412b;
+      box-sizing: border-box;
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --bg: #111417;
+        --panel: #1a1e22;
+        --ink: #e6e8ea;
+        --muted: #9aa2a9;
+        --line: #2e343a;
+        --sel: #242a30;
+        --excellent-bg: #173a25;
+        --excellent-fg: #a6e6bb;
+        --vgood-bg: #2c3a12;
+        --vgood-fg: #d3ea9c;
+        --good-bg: #42340a;
+        --good-fg: #f6dc8a;
+        --fp-bg: #4a1b14;
+        --fp-fg: #f7b8ad;
+      }
+    }
+
+    :root[data-theme="dark"] {
+      --bg: #111417;
+      --panel: #1a1e22;
+      --ink: #e6e8ea;
+      --muted: #9aa2a9;
+      --line: #2e343a;
+      --sel: #242a30;
+      --excellent-bg: #173a25;
+      --excellent-fg: #a6e6bb;
+      --vgood-bg: #2c3a12;
+      --vgood-fg: #d3ea9c;
+      --good-bg: #42340a;
+      --good-fg: #f6dc8a;
+      --fp-bg: #4a1b14;
+      --fp-fg: #f7b8ad;
+    }
+
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 var(--font); }
+    main { width: min(100%, 1160px); margin: 0 auto; padding: 40px clamp(20px, 4vw, 56px); }
+    h1 { margin: 0 0 6px; font-size: clamp(26px, 3.5vw, 34px); line-height: 1.2; }
+    h2 { margin: 0; font-size: 18px; }
+    .q-text { max-width: 70ch; margin: 4px 0 14px; color: var(--muted); }
+    .q-text strong { color: var(--ink); }
+    select {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: var(--panel);
+      color: var(--ink);
+      font: inherit;
+      font-size: 15px;
+    }
+    label { color: var(--muted); font-size: 13px; font-weight: 600; }
+    [hidden] { display: none !important; }
+    .table { overflow: hidden; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); }
+    .cards { display: flex; flex-direction: column; gap: 18px; }
+    .card-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 20px; padding: 16px 20px 10px; }
+    .summary {
+      display: flex;
+      min-height: 68px;
+      align-items: center;
+      padding: 12px 20px;
+      border-bottom: 1px solid var(--line);
+      font-size: 17px;
+    }
+    .summary.idle { color: var(--muted); }
+    .s-ci { display: block; color: var(--muted); font-size: 13px; }
+    .city-table { padding: 0 20px 18px; }
+    .city-head, .city-row { display: grid; grid-template-columns: minmax(170px, 240px) minmax(0, 1fr); align-items: center; column-gap: 18px; }
+    .city-head { padding: 6px 8px 8px; color: var(--muted); font-size: 13px; font-weight: 700; }
+    .city-head span:last-child { text-align: center; }
+    .city-rows { display: flex; flex-direction: column; gap: 5px; }
+    .city-row {
+      width: 100%;
+      padding: 7px 8px;
+      border: 0;
+      border-radius: 6px;
+      background: transparent;
+      color: inherit;
+      font: inherit;
+      text-align: left;
+      cursor: pointer;
+    }
+    .city-row:hover, .city-row.on, .spinal-row:hover, .spinal-row.on { background: var(--sel); }
+    .city-row:focus-visible, .spinal-row:focus-visible { outline: 3px solid var(--focus); outline-offset: 1px; }
+    .city-label { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .response-name { font-weight: 600; }
+    .percent { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .waffle-bar {
+      display: grid;
+      width: max-content;
+      grid-auto-flow: column;
+      grid-auto-columns: 10px;
+      grid-template-rows: repeat(2, 10px);
+      gap: 2px;
+    }
+    .cell { border-radius: 1px; background: var(--c); }
+    .group-control { display: flex; align-items: center; gap: 8px; }
+    .group-control select { width: auto; min-width: 130px; }
+    .spinal-scroll { overflow-x: auto; padding: 2px 20px 20px; }
+    .spinal-chart { position: relative; }
+    .spinal-head, .spinal-row {
+      display: grid;
+      grid-template-columns: minmax(150px, 210px) minmax(0, 1fr) minmax(0, 1fr);
+      align-items: center;
+      column-gap: 0;
+    }
+    .spinal-head { padding: 4px 6px 8px; color: var(--muted); font-size: 13px; font-weight: 700; }
+    .spinal-head .response-head { grid-column: 1; }
+    .spinal-head .left-head { grid-column: 2; padding-right: 4px; text-align: right; }
+    .spinal-head .right-head { grid-column: 3; padding-left: 4px; }
+    .spinal-rows { display: flex; flex-direction: column; gap: 5px; }
+    .spinal-row {
+      width: 100%;
+      padding: 6px;
+      border: 0;
+      border-radius: 6px;
+      background: transparent;
+      color: inherit;
+      font: inherit;
+      cursor: pointer;
+    }
+    .spinal-response { font-weight: 600; text-align: left; }
+    .spinal-side { display: flex; min-width: 0; align-items: center; gap: 8px; }
+    .spinal-side.city-side { justify-content: flex-end; padding-right: 4px; }
+    .spinal-side.group-side { justify-content: flex-start; padding-left: 4px; }
+    .spinal-chart .waffle-bar { grid-auto-columns: 8px; grid-template-rows: repeat(2, 8px); gap: 1px; }
+    .spinal-chart .waffle-bar.reverse { direction: rtl; }
+    .spinal-value { font-size: 13px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .note { margin: 10px 0 0; color: var(--muted); font-size: 12px; }
+    .excellent { --c: var(--excellent-dot); }
+    .vgood { --c: var(--vgood-dot); }
+    .good { --c: var(--good-dot); }
+    .fp { --c: var(--fp-dot); }
+    @media (max-width: 1100px) {
+      .spinal-chart { min-width: 630px; }
+      .spinal-head, .spinal-row { grid-template-columns: 110px minmax(0, 1fr) minmax(0, 1fr); }
+      .spinal-chart .waffle-bar { grid-auto-columns: 5px; grid-template-rows: repeat(2, 7px); }
+      .spinal-side { gap: 3px; }
+      .spinal-value { font-size: 11px; }
+    }
+    @media (max-width: 700px) {
+      main { padding-top: 24px; }
+      .city-head, .city-row { grid-template-columns: minmax(120px, 38%) minmax(0, 1fr); column-gap: 10px; }
+      .city-table { padding-right: 10px; padding-left: 10px; }
+      .spinal-scroll { padding-right: 10px; padding-left: 10px; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Self-reported health status</h1>
+    <p class="q-text"><strong>Question:</strong> Would you say that your health is excellent, very good, good, or fair or poor?</p>
+
+    <section class="cards" aria-label="Overview">
+      <article class="table city-card" aria-label="Citywide responses">
+        <div class="summary idle" id="summary" aria-live="polite">Hover or select a response row to see a summary.</div>
+        <div class="city-table">
+          <div class="city-head" aria-hidden="true"><span>Response</span><span>Citywide</span></div>
+          <div class="city-rows" id="cityRows"></div>
+        </div>
+      </article>
+
+      <article class="table group-card" aria-labelledby="groupTitle">
+        <div class="card-head">
+          <h2 id="groupTitle">By group</h2>
+          <span class="group-control"><label for="groupSelect">Group</label><select id="groupSelect"></select></span>
+        </div>
+        <div class="summary idle" id="groupSummary" aria-live="polite">Hover or select a response row to see a summary.</div>
+        <div class="spinal-scroll">
+          <div class="spinal-chart">
+            <div class="spinal-head" aria-hidden="true">
+              <span class="response-head">Response</span>
+              <span class="left-head">Citywide</span>
+              <span class="right-head" id="groupHeading">Asian</span>
+            </div>
+            <div class="spinal-rows" id="groupRows"></div>
+          </div>
+        </div>
+      </article>
+    </section>
+    <p class="note">Each square is 1% of the group; each response is shown as a two-row waffle bar, with unfilled squares omitted. Hover or select a response row to see the estimate. The group comparison is by race/ethnicity; other breakdowns are planned but inactive. All data are mock data.</p>
+  </main>
+
+  <script>
+    const LAST_PERIOD = 4;
+    const ROWS = [
+      { key: 'excellent', name: 'Excellent', hw: 1.1, values: [24.5, 23.8, 22.6, 21.9, 21.0] },
+      { key: 'vgood', name: 'Very good', hw: 1.3, values: [28.0, 28.4, 28.9, 29.1, 29.4] },
+      { key: 'good', name: 'Good', hw: 1.3, values: [29.1, 29.6, 29.9, 30.1, 30.4] },
+      { key: 'fp', name: 'Fair or poor', hw: 1.0, values: [18.4, 18.2, 18.6, 18.9, 19.2] },
+    ];
+    ROWS.forEach((row) => { row.mean = row.values[LAST_PERIOD]; });
+    const GROUPS = ['Asian', 'Black', 'Latino', 'White'];
+    const groupSelect = document.getElementById('groupSelect');
+    const cityRows = document.getElementById('cityRows');
+    const groupRows = document.getElementById('groupRows');
+    const citySummary = document.getElementById('summary');
+    const groupSummary = document.getElementById('groupSummary');
+
+    function rng(seed) {
+      return () => {
+        seed |= 0;
+        seed = seed + 0x6D2B79F5 | 0;
+        let value = Math.imul(seed ^ seed >>> 15, 1 | seed);
+        value = value + Math.imul(value ^ value >>> 7, 61 | value) ^ value;
+        return ((value ^ value >>> 14) >>> 0) / 4294967296;
+      };
+    }
+
+    const gauss = (random) => Math.sqrt(-2 * Math.log(1 - random())) * Math.cos(2 * Math.PI * random());
+    const cityValues = ROWS.map((row) => row.mean);
+    const groupValues = GROUPS.map((_, groupIndex) => {
+      const random = rng(700 + groupIndex * 29);
+      const values = ROWS.map((row) => Math.max(4, row.mean + gauss(random) * 3.5));
+      const total = values.reduce((sum, value) => sum + value, 0);
+      return values.map((value) => value / total * 100);
+    });
+
+    function ci(row) {
+      const random = rng(300 + ROWS.indexOf(row) * 11 + LAST_PERIOD * 3);
+      const halfWidth = row.hw * (0.9 + 0.25 * random());
+      const estimate = row.values[LAST_PERIOD];
+      return { estimate, low: estimate - halfWidth, high: estimate + halfWidth };
+    }
+
+    function waffleCells(value, response) {
+      return Array.from({ length: Math.round(value) }, () =>
+        `<span class="cell" style="--c:var(--${response.key}-dot)"></span>`
+      ).join('');
+    }
+
+    function renderCitywide() {
+      cityRows.innerHTML = ROWS.map((row, index) => {
+        const value = cityValues[index];
+        return `<button type="button" class="city-row ${row.key}" data-response-index="${index}" aria-label="${row.name}, ${value.toFixed(1)}% citywide">
+          <span class="city-label"><span class="response-name">${row.name}</span><span class="percent">${value.toFixed(1)}%</span></span>
+          <span class="waffle-bar" aria-hidden="true">${waffleCells(value, row)}</span>
+        </button>`;
+      }).join('');
+    }
+
+    function renderGroupComparison() {
+      const groupIndex = Number(groupSelect.value);
+      const groupName = GROUPS[groupIndex];
+      const selectedValues = groupValues[groupIndex];
+      document.getElementById('groupHeading').textContent = groupName;
+      groupRows.innerHTML = ROWS.map((row, index) => {
+        const cityValue = cityValues[index];
+        const groupValue = selectedValues[index];
+        return `<button type="button" class="spinal-row ${row.key}" data-response-index="${index}" aria-label="${row.name}: Citywide ${cityValue.toFixed(1)}%, ${groupName} ${groupValue.toFixed(1)}%">
+          <span class="spinal-response">${row.name}</span>
+          <span class="spinal-side city-side"><span class="spinal-value">${cityValue.toFixed(1)}%</span><span class="waffle-bar reverse" aria-hidden="true">${waffleCells(cityValue, row)}</span></span>
+          <span class="spinal-side group-side"><span class="waffle-bar" aria-hidden="true">${waffleCells(groupValue, row)}</span><span class="spinal-value">${groupValue.toFixed(1)}%</span></span>
+        </button>`;
+      }).join('');
+    }
+
+    function responseIndex(event) {
+      const row = event.target.closest('[data-response-index]');
+      return row ? Number(row.dataset.responseIndex) : null;
+    }
+
+    function addRowInteractions(container, summaryNode, comparison) {
+      let pinnedResponse = null;
+      const showSummary = (index) => {
+        container.querySelectorAll('[data-response-index]').forEach((row) =>
+          row.classList.toggle('on', Number(row.dataset.responseIndex) === index)
+        );
+        summaryNode.classList.toggle('idle', index === null);
+        if (index === null) {
+          summaryNode.textContent = 'Hover or select a response row to see a summary.';
+          return;
+        }
+
+        const row = ROWS[index];
+        const cityValue = cityValues[index].toFixed(1);
+        if (comparison) {
+          const groupIndex = Number(groupSelect.value);
+          const groupName = GROUPS[groupIndex];
+          const groupValue = groupValues[groupIndex][index].toFixed(1);
+          summaryNode.textContent = `Among ${groupName} New Yorkers, ${groupValue}% report ${row.name.toLowerCase()} health, compared with ${cityValue}% citywide. Mock data.`;
+        } else {
+          const estimate = ci(row);
+          summaryNode.textContent = `When surveyed, ${cityValue}% of New Yorkers report ${row.name.toLowerCase()} health. 95% confidence interval: ${estimate.low.toFixed(1)}–${estimate.high.toFixed(1)}%. Mock data.`;
+        }
+      };
+
+      container.addEventListener('mouseover', (event) => {
+        const index = responseIndex(event);
+        if (index !== null && pinnedResponse === null) showSummary(index);
+      });
+      container.addEventListener('focusin', (event) => {
+        const index = responseIndex(event);
+        if (index !== null && pinnedResponse === null) showSummary(index);
+      });
+      container.addEventListener('click', (event) => {
+        const index = responseIndex(event);
+        if (index === null) return;
+        pinnedResponse = pinnedResponse === index ? null : index;
+        showSummary(pinnedResponse);
+      });
+      container.addEventListener('mouseleave', () => {
+        if (pinnedResponse === null) showSummary(null);
+      });
+      return { reset: () => { pinnedResponse = null; showSummary(null); } };
+    }
+
+    groupSelect.innerHTML = GROUPS.map((group, index) =>
+      `<option value="${index}"${index === 0 ? ' selected' : ''}>${group}</option>`
+    ).join('');
+    renderCitywide();
+    renderGroupComparison();
+    addRowInteractions(cityRows, citySummary, false);
+    const groupInteractions = addRowInteractions(groupRows, groupSummary, true);
+    groupSelect.addEventListener('change', () => {
+      renderGroupComparison();
+      groupInteractions.reset();
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Survey data by NYC community district</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+<style>
+:root{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:#1d2733;background:#f5f6f7;--panel:#fff;--line:#d9dde1;--muted:#5b6673;--accent:#1769aa}
+*{box-sizing:border-box}
+body{margin:0;line-height:1.45}
+main{width:min(1440px,100%);margin:0 auto;padding:32px clamp(16px,3vw,40px)}
+h1{margin:0;font-size:clamp(1.5rem,2.5vw,2rem);line-height:1.2}
+.subtitle{margin:6px 0 18px;color:var(--muted);font-size:.875rem}
+.card{padding:16px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
+.layout{display:grid;grid-template-columns:minmax(0,.9fr) minmax(420px,1.1fr);gap:16px;height:clamp(640px,calc(100vh - 230px),820px)}
+.map-panel,.plot-panel{display:flex;min-width:0;min-height:0;flex-direction:column;gap:10px}
+.frame{border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.map-frame{flex:1;min-height:0}
+#map{width:100%;height:100%;background:#e8ecef}
+.hover-card{display:flex;min-height:82px;align-items:center;gap:12px;padding:8px 12px;border:1px solid var(--line);border-radius:6px;background:#f8f9fa}
+.hover-detail{flex:1;min-width:0;margin:0;font-size:.8125rem}
+.hover-detail:empty::before{content:"Hover over a map area or dot to see a community district estimate.";color:var(--muted)}
+.legend{width:min(180px,40%);color:var(--muted);font-size:.6875rem;font-variant-numeric:tabular-nums}
+.legend-gradient{height:12px;border-radius:3px}
+.legend-ends{display:flex;justify-content:space-between;margin-top:3px}
+.plot-panel .frame{display:flex;flex:1;min-height:0;flex-direction:column}
+#plot-head{display:block;width:100%;flex:none;border-bottom:1px solid var(--line)}
+.plot-body{flex:1;min-height:0;overflow:hidden}
+#dot-plot{display:block;width:100%}
+text{font-variant-numeric:tabular-nums}
+.grid{stroke:#e8ebee}
+.average{stroke:#c2410c;stroke-width:1.5;stroke-dasharray:4 4}
+.average-label{fill:#9a3412;font-size:12px;font-weight:600}
+.tick{fill:var(--muted);font-size:11px}
+.row{cursor:pointer;outline:none}
+.band{fill:transparent}
+.stem{stroke:#d5dbe1;stroke-width:1.5}
+.dot{stroke:#35506b;stroke-width:1}
+.value{fill:#1d2733;font-size:11px;font-weight:600;opacity:0}
+.row.active .band{fill:#eaf1f8}
+.row.active .dot{stroke:#111;stroke-width:2.5}
+.row.active .value{opacity:1}
+.row:focus-visible .dot{stroke:#c2410c;stroke-width:3}
+.footer{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:16px;padding-top:12px;border-top:1px solid var(--line)}
+.help{padding:4px 0;border:0;background:none;color:var(--accent);font:inherit;font-size:.8125rem;text-decoration:underline;cursor:pointer}
+.download{position:relative;font-size:.875rem}
+.download summary{padding:6px 12px;border:1px solid var(--line);border-radius:6px;cursor:pointer}
+.options{position:absolute;right:0;bottom:calc(100% + 6px);z-index:1000;min-width:180px;padding:4px;border:1px solid var(--line);border-radius:6px;background:var(--panel);box-shadow:0 4px 12px #0002}
+.options button{display:block;width:100%;padding:8px 10px;border:0;background:none;text-align:left;font:inherit;cursor:pointer}
+.options button:hover{background:#edf3f7}
+.status{color:var(--muted);font-size:.8125rem}
+.leaflet-container{font:inherit}
+dialog{width:min(520px,calc(100% - 32px));padding:20px;border:1px solid var(--line);border-radius:10px}
+dialog::backdrop{background:#0007}
+dialog h2{margin:0 0 8px;font-size:1.15rem}
+@media(max-width:820px){.layout{height:auto;grid-template-columns:minmax(0,1fr)}.map-panel{height:560px}.plot-panel{height:640px}}
+</style>
+</head>
+<body>
+<main>
+  <h1>Survey data map utility</h1>
+  <p class="subtitle">Mock rates per 100,000 residents by community district, for layout testing only</p>
+  <section class="card" aria-label="Community district map and dot plot">
+    <div class="layout">
+      <section class="map-panel" aria-label="Map">
+        <div class="frame map-frame"><div id="map" role="application" aria-label="Choropleth map of NYC community districts"></div></div>
+        <div class="hover-card">
+          <p class="hover-detail" id="sentence" aria-live="polite" aria-atomic="true"></p>
+          <div class="legend"><div class="legend-gradient" id="legend" aria-hidden="true"></div><div class="legend-ends"><span id="low"></span><span id="high"></span></div></div>
+        </div>
+      </section>
+      <section class="plot-panel" aria-label="Rate per 100,000 by community district, highest to lowest">
+        <div class="frame">
+          <svg id="plot-head" height="44" aria-hidden="true"></svg>
+          <div class="plot-body"><svg id="dot-plot" role="group" aria-label="Dot plot of community district rates per 100,000"></svg></div>
+        </div>
+      </section>
+    </div>
+    <div class="footer">
+      <button class="help" id="help" type="button" aria-haspopup="dialog">How to interpret this cautiously</button>
+      <details class="download"><summary>Download</summary>
+        <div class="options"><button type="button">Chart image</button><button type="button">Chart data</button><button type="button">Full dataset</button></div>
+      </details>
+    </div>
+  </section>
+  <p class="status" id="status" role="status">Loading NYC community districts…</p>
+</main>
+<dialog id="dialog" aria-labelledby="dialog-title">
+  <h2 id="dialog-title">How to interpret this cautiously</h2>
+  <p>When <strong>survey data</strong> are split into small groups (like neighborhoods), the estimates become less reliable and more prone to sampling error. That means that the results for individual neighborhoods should be interpreted with caution - especially when comparing them to each other.</p>
+  <form method="dialog"><button>Close</button></form>
+</dialog>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script>
+const $=id=>document.getElementById(id);
+$("help").onclick=()=>$("dialog").showModal();
+document.addEventListener("click",e=>{
+  const menu=document.querySelector(".download");
+  if(!menu.contains(e.target)||e.target.closest(".options button"))menu.open=false;
+});
+
+// Mock data: replace with real estimates. Values are listed in district order.
+const boroughs=[
+  [1,"Manhattan",[170,154,234,181,136,156,125,109,295,382,422,329]],
+  [2,"Bronx",[443,425,409,396,386,373,322,220,344,246,287,265]],
+  [3,"Brooklyn",[260,150,364,307,353,142,276,239,274,197,211,241,314,224,204,404,292,252]],
+  [4,"Queens",[203,166,269,282,188,145,178,161,216,229,103,335,257,300]],
+  [5,"Staten Island",[264,174,131]]
+];
+const records=boroughs.flatMap(([b,name,values])=>values.map((value,i)=>({
+  code:String(b*100+i+1),value,
+  name:`${name} Community District ${String(i+1).padStart(2,"0")}`
+}))).sort((a,b)=>b.value-a.value);
+const byCode=new Map(records.map(r=>[r.code,r]));
+
+// Continuous color gradient from the lowest to the highest value
+const stops=["#deebf7","#9ecae1","#4292c6","#2171b5","#08306b"];
+const min=records.at(-1).value,max=records[0].value;
+function colorFor(v){
+  const t=(v-min)/(max-min)*(stops.length-1);
+  const i=Math.min(Math.floor(t),stops.length-2),f=t-i;
+  const rgb=h=>[1,3,5].map(p=>parseInt(h.slice(p,p+2),16));
+  const a=rgb(stops[i]),b=rgb(stops[i+1]);
+  return`rgb(${a.map((c,k)=>Math.round(c+(b[k]-c)*f)).join(",")})`;
+}
+$("legend").style.background=`linear-gradient(90deg,${stops.join()})`;
+$("low").textContent=min;
+$("high").textContent=`${max} per 100,000`;
+const average=records.reduce((s,r)=>s+r.value,0)/records.length;
+
+const rows=new Map();
+let layerGroup=null,activeCode=null;
+const styleFeature=f=>{
+  const code=String(f.properties.BoroCD),active=code===activeCode;
+  return{color:active?"#111":"#fff",weight:active?3:1,fillColor:colorFor(byCode.get(code).value),fillOpacity:.9};
+};
+function setActive(code){
+  activeCode=code;
+  rows.forEach((row,c)=>row.classList.toggle("active",c===code));
+  const r=byCode.get(code);
+  $("sentence").textContent=r?`In ${r.name}, an estimated ${r.value} per 100,000 residents [response].`:"";
+  if(layerGroup){
+    layerGroup.setStyle(styleFeature);
+    layerGroup.eachLayer(l=>{if(String(l.feature.properties.BoroCD)===code)l.bringToFront();});
+  }
+}
+
+function svg(parent,tag,attrs,text){
+  const el=document.createElementNS("http://www.w3.org/2000/svg",tag);
+  for(const k in attrs)el.setAttribute(k,attrs[k]);
+  if(text!==undefined)el.textContent=text;
+  parent.append(el);
+  return el;
+}
+// Drawn at the real pixel width, so text and dots are never stretched
+function drawPlot(){
+  const plot=$("dot-plot"),head=$("plot-head");
+  const box=document.querySelector(".plot-body");
+  const width=plot.clientWidth,height=box.clientHeight,left=24,right=44;
+  const rowH=(height-8)/records.length,radius=Math.min(6,Math.max(3.5,rowH*.55));
+  const xMax=Math.ceil(max/100)*100;
+  const x=v=>left+v/xMax*(width-left-right),ax=x(average);
+  plot.setAttribute("height",height);
+  plot.replaceChildren();head.replaceChildren();
+  svg(head,"text",{class:"average-label",x:ax,y:17,"text-anchor":"middle"},`NYC average: ${Math.round(average)} per 100,000`);
+  for(let t=0;t<=xMax;t+=100){
+    svg(head,"text",{class:"tick",x:x(t),y:37,"text-anchor":"middle"},t);
+    svg(plot,"line",{class:"grid",x1:x(t),x2:x(t),y1:0,y2:height});
+  }
+  records.forEach((r,i)=>{
+    const y=4+rowH*(i+.5);
+    const g=svg(plot,"g",{class:"row",tabindex:0,role:"img","aria-label":`${r.name}, ${r.value} per 100,000`});
+    svg(g,"rect",{class:"band",x:0,y:y-rowH/2,width,height:rowH});
+    svg(g,"line",{class:"stem",x1:left,x2:x(r.value),y1:y,y2:y});
+    svg(g,"circle",{class:"dot",cx:x(r.value),cy:y,r:radius,fill:colorFor(r.value)});
+    svg(g,"text",{class:"value",x:x(r.value)+12,y:y+4},r.value);
+    g.onpointerenter=g.onfocus=()=>setActive(r.code);
+    g.onpointerleave=g.onblur=()=>setActive(null);
+    rows.set(r.code,g);
+  });
+  svg(plot,"line",{class:"average",x1:ax,x2:ax,y1:0,y2:height});
+  if(activeCode)rows.get(activeCode).classList.add("active");
+}
+new ResizeObserver(drawPlot).observe(document.querySelector(".plot-body"));
+
+if(!window.L){
+  $("status").textContent="The map library did not load. Check your internet connection and reload.";
+}else{
+  const map=L.map("map",{scrollWheelZoom:false}).setView([40.72,-73.94],10);
+  const esri="https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_";
+  map.createPane("labels");
+  Object.assign(map.getPane("labels").style,{zIndex:450,pointerEvents:"none"});
+  L.tileLayer(esri+"Base/MapServer/tile/{z}/{y}/{x}",{maxNativeZoom:16,attribution:"Tiles &copy; Esri, HERE, Garmin, &copy; OpenStreetMap contributors, and the GIS user community"}).addTo(map);
+  L.tileLayer(esri+"Reference/MapServer/tile/{z}/{y}/{x}",{pane:"labels",maxNativeZoom:16}).addTo(map);
+  fetch("https://raw.githubusercontent.com/dwillis/nyc-maps/master/community_districts.geojson")
+    .then(res=>{if(!res.ok)throw new Error(`request failed (${res.status})`);return res.json();})
+    .then(data=>{
+      layerGroup=L.geoJSON(data,{
+        filter:f=>byCode.has(String(f.properties.BoroCD)),
+        style:styleFeature,
+        onEachFeature:(f,l)=>{
+          const code=String(f.properties.BoroCD);
+          l.on({mouseover:()=>setActive(code),mouseout:()=>setActive(null)});
+        }
+      }).addTo(map);
+      layerGroup.eachLayer(l=>{
+        const el=l.getElement(),code=String(l.feature.properties.BoroCD);
+        el.setAttribute("tabindex","0");
+        el.setAttribute("role","img");
+        el.setAttribute("aria-label",byCode.get(code).name);
+        el.onfocus=()=>setActive(code);
+        el.onblur=()=>setActive(null);
+      });
+      map.fitBounds(layerGroup.getBounds(),{padding:[16,16]});
+      $("status").textContent="";
+    })
+    .catch(err=>{$("status").textContent=`Unable to load community district data: ${err.message}`;});
+}
+</script>
+</body>
+</html>
